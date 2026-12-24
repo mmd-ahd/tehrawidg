@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-P = {n: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for n, h in json.loads((ROOT / "art/palette.json").read_text())["colors"]}
+P = {n: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for n, h in json.loads((ROOT / "art/app/palette.json").read_text())["colors"]}
 lawn = np.array(Image.open(sys.argv[1]).convert("RGBA"))
 W, pad = 320, (320 - lawn.shape[1]) // 2
 lawn = np.concatenate([lawn[:, :pad][:, ::-1], lawn, lawn[:, -pad:][:, ::-1]], 1)

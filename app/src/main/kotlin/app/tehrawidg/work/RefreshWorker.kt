@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import app.tehrawidg.data.PlacesRepository
 import app.tehrawidg.data.WeatherRepository
 import app.tehrawidg.domain.WeatherException.Reason
+import app.tehrawidg.widget.WidgetUpdater
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -17,12 +18,17 @@ class RefreshWorker @AssistedInject constructor(
     @Assisted parameters: WorkerParameters,
     private val places: PlacesRepository,
     private val weather: WeatherRepository,
+    private val widgets: WidgetUpdater,
 ) : CoroutineWorker(context, parameters) {
 
     /** Retries only what a retry can fix soon. Otherwise the next period is early enough. */
-    override suspend fun doWork(): Result = when (weather.refresh(places.places.first())) {
-        Reason.OFFLINE, Reason.SERVICE_DOWN -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
-        Reason.RATE_LIMITED, Reason.BAD_DATA, null -> Result.success()
+    override suspend fun doWork(): Result {
+        val problem = weather.refresh(places.places.first())
+        widgets.updateAll()
+        return when (problem) {
+            Reason.OFFLINE, Reason.SERVICE_DOWN -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
+            Reason.RATE_LIMITED, Reason.BAD_DATA, null -> Result.success()
+        }
     }
 
     private companion object {

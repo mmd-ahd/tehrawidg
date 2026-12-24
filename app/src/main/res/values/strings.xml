@@ -80,4 +80,19 @@
     <string name="aqi_unhealthy">unhealthy</string>
     <string name="aqi_very_unhealthy">very unhealthy</string>
     <string name="aqi_hazardous">hazardous</string>
+
+    <!-- Widgets. Space is short, so these lines are too. Times look like 3:40 PM or 15:40. -->
+    <string name="widget_weather_name">Weather</string>
+    <string name="widget_weather_description">Current weather over Azadi Tower, in the light of the moment.</string>
+    <string name="widget_clock_name">Clock</string>
+    <string name="widget_clock_description">The time over Azadi Tower, with the Jalali and Gregorian dates.</string>
+    <string name="widget_feels">feels %1$s</string>
+    <string name="widget_range">H %1$s L %2$s</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_forecast_from">Forecast from %1$s</string>
+    <string name="widget_no_place">No city yet</string>
+    <string name="widget_add_place">Tap to add one</string>
+    <string name="widget_no_weather">Tap to load weather</string>
+    <string name="widget_too_old">Tap to update weather</string>
+    <string name="widget_error">This widget couldn\'t be drawn. Open TehraWidg to refresh it.</string>
 </resources>

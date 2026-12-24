@@ -11,7 +11,7 @@ def say(good, text):
     global ok
     ok &= good; print("ok  " if good else "FAIL", text)
 say(len(allowed) == 32 and (255, 0, 255) not in allowed, "palette has 32 unique colours and no key colour")
-for f in sorted((ROOT / "art/sprites").glob("*.png")):
+for f in sorted((ROOT / "art/app/sprites").glob("*.png")):
     a = np.array(Image.open(f).convert("RGBA"))
     used = {tuple(map(int, c)) for c in a[a[..., 3] > 0][:, :3]}
     say(set(np.unique(a[..., 3])) <= {0, 255} and used <= allowed, f"{f.name}: {a.shape[1]}x{a.shape[0]}, {len(used)} colours")

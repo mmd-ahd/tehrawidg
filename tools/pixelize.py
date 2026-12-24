@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def load_palette(names=None):
-    data = json.loads((ROOT / "art/palette.json").read_text())
+    data = json.loads((ROOT / "art/app/palette.json").read_text())
     entries = [(n, h) for n, h in data["colors"] if not names or n in names]
     missing = set(names or []) - {n for n, _ in entries}
     if missing:

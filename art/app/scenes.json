@@ -1,45 +1,21 @@
 {
- "frame": [
-  160,
-  80
- ],
+ "frame": [160, 80],
  "times": {
   "day": {
    "sky": [
-    [
-     "sky",
-     20
-    ],
-    [
-     "sky_pale",
-     80
-    ]
+    ["sky", 20],
+    ["sky_pale", 80]
    ],
    "body": "sun",
-   "swap": {}
+   "swap": {
+
+   }
   },
   "dawn": {
    "sky": [
-    [
-     "slate",
-     10
-    ],
-    [
-     "haze",
-     20
-    ],
-    [
-     "rose",
-     32
-    ],
-    [
-     "mist",
-     44
-    ],
-    [
-     "haze",
-     80
-    ]
+    ["mist", 29],
+    ["rose", 39],
+    ["haze", 80]
    ],
    "body": null,
    "swap": {
@@ -66,30 +42,23 @@
     "marble_dim": "slate",
     "tile": "tile",
     "tile_deep": "tile_deep"
-   }
+   },
+   "soft": true,
+   "streaks": [
+    [84, 9, 14, "snow"],
+    [78, 11, 12, "snow"],
+    [132, 17, 20, "rose"],
+    [138, 19, 22, "rose"],
+    [74, 33, 12, "mist"]
+   ]
   },
   "sunset": {
    "sky": [
-    [
-     "plum",
-     10
-    ],
-    [
-     "anar",
-     20
-    ],
-    [
-     "ember",
-     32
-    ],
-    [
-     "amber",
-     46
-    ],
-    [
-     "taxi",
-     80
-    ]
+    ["plum", 16],
+    ["anar", 43],
+    ["ember", 47],
+    ["amber", 52],
+    ["taxi", 80]
    ],
    "body": "low_sun",
    "swap": {
@@ -116,18 +85,21 @@
     "marble_dim": "earth",
     "tile": "tile_deep",
     "tile_deep": "tile_deep"
-   }
+   },
+   "soft": true,
+   "streaks": [
+    [130, 12, 18, "anar"],
+    [136, 14, 24, "anar"],
+    [74, 20, 16, "ember"],
+    [70, 22, 14, "ember"],
+    [134, 32, 20, "ember"],
+    [140, 34, 20, "amber"]
+   ]
   },
   "night": {
    "sky": [
-    [
-     "ink",
-     22
-    ],
-    [
-     "night",
-     80
-    ]
+    ["ink", 22],
+    ["night", 80]
    ],
    "body": "moon",
    "stars": true,
@@ -158,115 +130,67 @@
     "marble_dim": "lamp",
     "marble_mid": "lamp",
     "asphalt": "ink"
-   }
+   },
+   "soft": true
   }
  },
  "scenes": {
   "azadi": {
    "site": "art/sites/azadi.md",
    "body": {
-    "day": [
-     82,
-     13
-    ],
-    "night": [
-     82,
-     13
-    ],
-    "sunset": [
-     62,
-     47
-    ]
+    "day": [82, 13],
+    "night": [82, 13],
+    "sunset": [62, 47]
    },
    "layers": [
-    [
-     "azadi_horizon",
-     112,
-     44,
-     "background"
-    ],
-    [
-     "azadi",
-     112,
-     -4,
-     "landmark"
-    ],
-    [
-     "azadi_square",
-     112,
-     59,
-     "foreground"
-    ],
-    [
-     "taxi",
-     30,
-     66,
-     "foreground",
-     "flip"
-    ]
+    ["azadi_horizon", 112, 44, "background"],
+    ["azadi", 112, -4, "landmark"],
+    ["azadi_square", 112, 59, "foreground"],
+    ["taxi", 30, 66, "foreground", "flip"]
    ],
-   "calm": [
-    4,
-    4,
-    68,
-    38
-   ]
+   "headline": [152, 13],
+   "calm": [4, 4, 68, 38],
+   "lights": {
+    "night": [
+     [43, 72, 1, "snow"],
+     [44, 73, 6, "lamp"],
+     [44, 74, 11, "dust"],
+     [150, 47, 2, "lamp"],
+     [153, 51, 2, "lamp"],
+     [150, 53, 3, "lamp"]
+    ],
+    "dawn": [
+     [43, 72, 1, "snow"]
+    ]
+   }
   },
   "azadi_square": {
    "site": "art/sites/azadi.md",
-   "crop": [
-    40,
-    0,
-    120,
-    80
-   ],
+   "width": 80,
    "body": {
-    "day": [
-     108,
-     12
-    ],
-    "night": [
-     108,
-     12
-    ],
-    "sunset": [
-     50,
-     47
-    ]
+    "day": [108, 12],
+    "night": [108, 12],
+    "sunset": [50, 47]
    },
    "layers": [
-    [
-     "azadi_horizon",
-     86,
-     44,
-     "background"
-    ],
-    [
-     "azadi_s",
-     86,
-     20,
-     "landmark"
-    ],
-    [
-     "azadi_square",
-     86,
-     59,
-     "foreground"
-    ],
-    [
-     "taxi",
-     60,
-     66,
-     "foreground",
-     "flip"
-    ]
+    ["azadi_horizon", 86, 44, "background"],
+    ["azadi_s", 86, 20, "landmark"],
+    ["azadi_square", 86, 59, "foreground"],
+    ["taxi", 60, 66, "foreground", "flip"]
    ],
-   "calm": [
-    44,
-    4,
-    96,
-    20
-   ]
+   "headline": [116, 12],
+   "calm": [44, 4, 96, 20],
+   "lights": {
+    "night": [
+     [73, 72, 1, "snow"],
+     [74, 73, 6, "lamp"],
+     [74, 74, 11, "dust"]
+    ],
+    "dawn": [
+     [73, 72, 1, "snow"]
+    ]
+   }
   }
- }
+ },
+ "horizon": 44
 }

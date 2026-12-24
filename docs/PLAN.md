@@ -1,6 +1,6 @@
 # TehraWidg (تهراویج): Phase 1 plan
 
-Checked 2026-12-24. App name: **TehraWidg**. The Persian name is for a localized store title; the app itself stays English. Package: `app.tehrawidg`. It can't change after the first store release. The Azadi day scene is approved as the style reference.
+Checked 2026-12-24. App name: **TehraWidg**. The Persian name is for the project page; the app itself stays English. Package: `app.tehrawidg`. It can't change after the first release. The app is published on GitHub only, as signed APKs. The Azadi day scene is approved as the style reference.
 
 ## 1. Decisions
 
@@ -21,7 +21,7 @@ Checked 2026-12-24. App name: **TehraWidg**. The Persian name is for a localized
 AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, KSP 2.3.16, Compose BOM 2026.12.00, Glance 1.2.0, Room 2.8.5, DataStore 1.3.0,
 WorkManager 2.12.0, Navigation 3 1.2.2, Lifecycle 2.11.1, Activity 1.13.1, Hilt 2.61, OkHttp 5.5.1,
 kotlinx.serialization 1.13.0, Coroutines 1.11.0, Roborazzi 1.83.0, Robolectric 4.18.1.
-These have not been built together yet (not tested). Phase 2 starts with that check. Room 3.0.3 is also stable; 2.8.5 is the lower-risk choice.
+They build together, checked in Phases 2 and 3 (Navigation 3 is not in use yet). Room 3.0.3 is also stable; 2.8.5 is the lower-risk choice.
 
 ## 2. Architecture
 
@@ -90,7 +90,7 @@ A failed refresh keeps the last forecast and marks its age. An update never clea
 
 - **Every scene is a real view from a real spot.** `art/sites/README.md` sets the rule: a site brief with map data, a computed mountain skyline, photos, light and traffic direction comes before any image.
 
-- `art/palette.json` holds the 32 colours. Time of day, season and theme are lookup tables from palette index to palette index, applied per layer, so every variant stays inside the palette.
+- `art/app/palette.json` holds the 32 colours. Time of day, season and theme are lookup tables from palette index to palette index, applied per layer, so every variant stays inside the palette.
 - The design frame is 160x80. Background layers are at least 256 px wide and continue past the frame, so a wide or unfolded widget shows more scene and never a stretched one.
 - Scale = the largest whole number where the frame fits. Leftover height becomes sky first, then ground. Leftover width shows the bleed.
 - Memory: one composed bitmap per orientation, RGB_565 when opaque. A 1080x1080 px scene is 2.3 MB. The Android 17 ceiling on a 1080x2340 screen is 15.2 MB; our own limit is 40% of it.
@@ -104,17 +104,24 @@ A failed refresh keeps the last forecast and marks its age. An update never clea
 | Time | Best text colour | Worst contrast in the text area | Needs help |
 |---|---|---|---|
 | Day | ink | 6.8 | no |
-| Dawn | ink | 3.1 | outline or scrim |
-| Sunset | snow | 2.3 (wide), 6.8 (square) | outline or scrim |
+| Dawn | ink | 6.1 (wide), 10.3 (square) | no |
+| Sunset | snow | 6.8 | no |
 | Night | snow | 14.1 | no |
 
 The view is from the ring road about 300 m east of the tower, looking west, because the big arch faces east and west. The Alborz is to the north, so no mountains appear in this scene. Behind the tower are the white-domed mosque, low roofs, trees and apartments; in front are the lawns, stone walk, pools and ring road. Sources and bearings are in `art/sites/azadi.md`.
 
-Dawn, sunset and night are palette-swap drafts to prove the system. They get their own pass in Phase 3.
+Dawn, sunset and night are palette swaps with their own sky, lights and sun or moon. The text area stays free of cloud streaks, stars and the moon, so no outline or scrim is needed. The moon shows the right phase, but not yet whether it is really up at that hour.
 
 - Landmarks need two drawings, one for 160x80 and one for 80x80. Cropping the wide scene left only 13 rows of sky for text on a small widget; the smaller landmark leaves 24.
 - The taxi was generated, but at 28 px its windows and wheels collapsed. I redrew them by hand over the generated outline (`art/touchup/taxi.py`). Expect the same for cats, pigeons and tea glasses.
 - `agy` saves JPEG, so `tools/pixelize.py` removes the key colour with a tolerance. Prompts that ask for "very large pixels" and named flat colours worked far better than detailed ones.
+
+### Learned in Phase 3
+
+- Glance's own layouts follow the launcher's language, so a Persian phone mirrored the widgets and moved the text onto the tower. Widget text now uses plain left-to-right RemoteViews. Glance keeps the frame, updates and taps.
+- Launchers reuse the views of the last update, so a group that adds views must clear itself first. The screenshot test applies every widget twice for this reason.
+- The picker doesn't say how large it draws a preview, so previews may resize the scene. Placed widgets never do.
+- Android's alarm window means the light can change up to 10 minutes late, or later while the phone sleeps.
 
 ## 5. Design tokens
 
@@ -176,9 +183,8 @@ One UI stays "not tested" until a Galaxy device or Remote Test Lab run.
 
 ## 10. Open questions
 
-1. Which stores: Google Play, Cafe Bazaar, Myket, F-Droid, GitHub? It decides signing, the policy checks and the listing.
-2. Which Galaxy devices can you test on?
-3. May I write a draft email to Open-Meteo asking how the limit applies to an app?
+1. Which Galaxy devices can you test on?
+2. May I write a draft email to Open-Meteo asking how the limit applies to an app?
 
 ## 11. Sources
 

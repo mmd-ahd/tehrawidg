@@ -5,11 +5,17 @@ import android.content.Context
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import app.tehrawidg.data.PlacesRepository
+import app.tehrawidg.data.WeatherRepository
 import app.tehrawidg.data.settings.SettingsStore
+import app.tehrawidg.widget.WidgetUpdater
 import app.tehrawidg.work.RefreshScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,17 +27,25 @@ class TehraApp : Application(), Configuration.Provider {
     @Inject lateinit var places: PlacesRepository
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var scheduler: RefreshScheduler
+    @Inject lateinit var weather: WeatherRepository
+    @Inject lateinit var widgets: WidgetUpdater
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.inEnglish())
 
+    @OptIn(FlowPreview::class) // debounce
     override fun onCreate() {
         super.onCreate()
         scope.launch { places.addTehranOnFirstRun() }
+        scope.launch { widgets.publishPreviews() }
         scope.launch {
             settings.settings.map { it.refreshEvery }.distinctUntilChanged().collect(scheduler::sync)
+        }
+        // While the app runs, a change made in it shows up on the home screen at once.
+        scope.launch {
+            combine(places.places, weather.weather, settings.settings, ::Triple).drop(1).debounce(500).collect { widgets.updateAll() }
         }
     }
 }

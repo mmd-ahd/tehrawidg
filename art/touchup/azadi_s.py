@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-P = {n: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for n, h in json.loads((ROOT / "art/palette.json").read_text())["colors"]}
+P = {n: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for n, h in json.loads((ROOT / "art/app/palette.json").read_text())["colors"]}
 a = np.array(Image.open(sys.argv[1]).convert("RGBA"))
 H, W = a.shape[:2]
 xs = np.where(a[..., 3].any(0))[0]

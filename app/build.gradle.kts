@@ -44,6 +44,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Scenes, palette and sprites are shared with the tools, so there is only one copy.
+    sourceSets["main"].assets.directories += "$rootDir/art/app"
+
     buildFeatures { compose = true }
 
     // There is only English, so stores must not split languages into separate downloads.
@@ -99,6 +102,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.work.runtime)
+    implementation(libs.glance.appwidget)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)

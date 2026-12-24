@@ -9,16 +9,15 @@ from compose import ROOT, compose
 def uri(im):
     b = io.BytesIO(); im.save(b, "PNG"); return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
 
-def scene(time="day", w=160, top=0, crop=None):
-    im = Image.fromarray(compose("azadi_square" if crop else "azadi", time, w, top))
-    return uri(im.crop(crop) if crop else im)
+def scene(time="day", w=160, top=0, name="azadi"):
+    return uri(Image.fromarray(compose(name, time, w, top)))
 
 font = ""
 if len(sys.argv) > 1:
     font = "@font-face{font-family:Pixelify;src:url(data:font/ttf;base64,%s)}" % base64.b64encode(open(sys.argv[1], "rb").read()).decode()
-colors = json.loads((ROOT / "art/palette.json").read_text())["colors"]
+colors = json.loads((ROOT / "art/app/palette.json").read_text())["colors"]
 S = {k: scene(k) for k in ("dawn", "day", "sunset", "night")}
-SMALL = {k: scene(k, crop=(40, 0, 120, 80)) for k in ("day", "night")}
+SMALL = {k: scene(k, 80, name="azadi_square") for k in ("day", "night")}
 LARGE = scene("day", top=80)
 LARGE_N = scene("night", top=80)
 

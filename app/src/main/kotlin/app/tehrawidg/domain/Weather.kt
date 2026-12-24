@@ -58,7 +58,7 @@ data class Forecast(
 
     companion object {
         private val HOUR = Duration.ofHours(1)
-        private val CURRENT_VALID_FOR = Duration.ofMinutes(90)
+        val CURRENT_VALID_FOR: Duration = Duration.ofMinutes(90)
     }
 }
 

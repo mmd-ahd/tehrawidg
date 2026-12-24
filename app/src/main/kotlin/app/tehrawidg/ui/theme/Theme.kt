@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tehrawidg.R
 
-/** The colours the app's screens use from art/palette.json. */
+/** The colours the app's screens use from art/app/palette.json. */
 object Palette {
     val Ink = Color(0xFF12141F)
     val Night = Color(0xFF1E2440)

@@ -13,6 +13,7 @@ import app.tehrawidg.data.openmeteo.OpenMeteoProvider
 import app.tehrawidg.data.settings.SettingsStore
 import app.tehrawidg.domain.DeviceLocation
 import app.tehrawidg.domain.WeatherProvider
+import app.tehrawidg.render.SceneRenderer
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -76,4 +77,8 @@ object AppModule {
     @Provides
     @Singleton
     fun workManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
+
+    @Provides
+    @Singleton
+    fun sceneRenderer(@ApplicationContext context: Context) = SceneRenderer(context)
 }
