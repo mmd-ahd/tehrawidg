@@ -22,6 +22,8 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.layout.size
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
@@ -31,22 +33,36 @@ import app.tehrawidg.MainActivity
 import app.tehrawidg.R
 import app.tehrawidg.domain.Spot
 import app.tehrawidg.domain.WidgetSnapshot
-import app.tehrawidg.domain.dayPart
 import app.tehrawidg.domain.design.Background
 import app.tehrawidg.domain.design.Border
 import app.tehrawidg.domain.design.Corners
 import app.tehrawidg.domain.design.Swatch
 import app.tehrawidg.domain.design.TapAction
 import app.tehrawidg.domain.design.WidgetDesign
-import app.tehrawidg.domain.moonAge
 import app.tehrawidg.render.BackdropRenderer
+import app.tehrawidg.render.Sheet
 import app.tehrawidg.render.Tone
 import kotlin.math.roundToInt
 
 private const val SHADOW_DP = 4
 private const val SHADOW_ALPHA = 110
 
-/** Shadow, background and border of a widget, with [content] on top in the room the background leaves for text. */
+/** The room for text on one widget. */
+class Room(val area: TextArea, val plate: TextArea?) {
+    /** Where rows of text or a dial go when there is no heading. */
+    val sheet get() = plate ?: area
+
+    /**
+     * A heading and the rows below it. On a scene the heading stands in the sky and the rows on a plate. Everywhere else
+     * they share the whole widget, and the heading takes [heading] dp of it.
+     */
+    fun halves(heading: Float): Pair<TextArea, TextArea> = if (plate != null) area to plate else area.split(heading)
+}
+
+/**
+ * Shadow, background and border of a widget, with [content] on top in the room the background leaves for text.
+ * [sheet] adds a plate for rows of text or a dial to a scene.
+ */
 @Composable
 fun Frame(
     renderer: BackdropRenderer,
@@ -54,23 +70,24 @@ fun Frame(
     design: WidgetDesign,
     light: Spot,
     description: String?,
-    content: (TextArea) -> RemoteViews,
+    sheet: Sheet? = null,
+    content: (Room) -> RemoteViews,
 ) {
     val context = LocalContext.current
     val metrics = context.resources.displayMetrics
     val shadow = if (design.shadow) SHADOW_DP else 0
     val size = LocalSize.current.let { DpSize(it.width - shadow.dp, it.height - shadow.dp) }
-    val part = light.dayPart(snapshot.now)
-    // One step of the drawn moon is about a day, so a new picture isn't needed more often.
-    val moon = (moonAge(snapshot.now) * 30).roundToInt() / 30.0
-    val backdrop = remember(size, design.background, design.text, design.opacity, design.corners, part, moon) {
+    val scene = (design.background as? Background.Scene)?.let { snapshot.scene(it, light) }
+    val isPreview = LocalIsPreview.current
+    val backdrop = remember(size, design.background, design.text, design.opacity, design.corners, scene, sheet) {
         renderer.draw(
             design = design,
             widthPx = (size.width.value * metrics.density).roundToInt(),
             heightPx = (size.height.value * metrics.density).roundToInt(),
             density = metrics.density,
-            light = part,
-            moonAge = moon.mod(1.0),
+            scene = scene,
+            sheet = sheet,
+            isPreview = isPreview,
         )
     }
 
@@ -87,8 +104,7 @@ fun Frame(
             Box(GlanceModifier.fillMaxSize().appWidgetBackground().rounded(design.corners)) {
                 val alpha = design.opacity * 255 / 100
                 if (backdrop.bitmap != null) {
-                    val scene = if (LocalIsPreview.current) R.layout.widget_scene_preview else R.layout.widget_scene
-                    val picture = RemoteViews(context.packageName, scene)
+                    val picture = RemoteViews(context.packageName, if (isPreview && scene == null) R.layout.widget_fill_preview else R.layout.widget_scene)
                     picture.setImageViewBitmap(R.id.scene, backdrop.bitmap)
                     picture.setInt(R.id.scene, "setImageAlpha", alpha)
                     AndroidRemoteViews(picture, GlanceModifier.fillMaxSize())
@@ -96,8 +112,14 @@ fun Frame(
                     Layer(design.corners.fill, backdrop.fill, alpha)
                 }
                 design.border.shape(design.corners)?.let { Layer(it, Tone.Fixed(design.borderColor), 255) }
-                val area = TextArea.of(context, design, backdrop, size, isScene = design.background is Background.Scene)
-                AndroidRemoteViews(content(area), GlanceModifier.fillMaxSize())
+                val area = TextArea.of(context, design, backdrop, size, isScene = scene != null)
+                val text = content(Room(area, TextArea.onPlate(context, design, backdrop, size)))
+                // In a preview the text stays with the picture, whatever room the launcher gives them.
+                if (isPreview && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Box(GlanceModifier.fillMaxSize(), Alignment.Center) { AndroidRemoteViews(text, GlanceModifier.size(size.width, size.height)) }
+                } else {
+                    AndroidRemoteViews(text, GlanceModifier.fillMaxSize())
+                }
             }
         }
     }

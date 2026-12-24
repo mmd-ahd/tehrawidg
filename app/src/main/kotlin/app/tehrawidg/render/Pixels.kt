@@ -20,8 +20,13 @@ class Pixels(val width: Int, val height: Int, val argb: IntArray = IntArray(widt
      * Enlarges every pixel to a [scale] x [scale] block, so nothing is ever smoothed.
      * With [cornerSteps] the corners are cut in whole art pixels, for phones that don't round widgets themselves.
      */
-    fun toBitmap(scale: Int, cornerSteps: Int = 0): Bitmap {
-        val config = if (cornerSteps == 0) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
+    fun toBitmap(scale: Int, cornerSteps: Int = 0): Bitmap =
+        enlarge(scale, cornerSteps, if (cornerSteps == 0) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888)
+
+    /** The same for a picture with see-through parts. */
+    fun toTransparentBitmap(scale: Int): Bitmap = enlarge(scale, cornerSteps = 0, Bitmap.Config.ARGB_8888)
+
+    private fun enlarge(scale: Int, cornerSteps: Int, config: Bitmap.Config): Bitmap {
         val bitmap = createBitmap(width * scale, height * scale, config)
         // The picture is already in screen pixels. Without this, Android would resize it for the screen's density.
         bitmap.density = Bitmap.DENSITY_NONE

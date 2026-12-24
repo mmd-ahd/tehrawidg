@@ -1,0 +1,12 @@
+<!-- As large as a clock can get, because Android makes hands smaller but never larger. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="#FF12141F"
+        android:pathData="M114,10h12v12h-12zM169,25h6v6h-6zM209,65h6v6h-6zM218,114h12v12h-12zM209,169h6v6h-6zM169,209h6v6h-6zM114,218h12v12h-12zM65,209h6v6h-6zM25,169h6v6h-6zM10,114h12v12h-12zM25,65h6v6h-6zM65,25h6v6h-6z" />
+</vector>

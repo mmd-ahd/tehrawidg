@@ -7,8 +7,9 @@ fun WidgetDesign.surprise(random: Random = Random.Default): WidgetDesign {
     fun <T> pick(from: List<T>) = from[random.nextInt(from.size)]
     val swatches = Swatch.entries.map { it.color }
 
-    val background = when (random.nextInt(10)) {
-        in 0..3 -> Background.Scene(pick(SceneLight.entries))
+    val scene = Background.Scene(pick(SceneLight.entries), pick(SceneView.entries))
+    val background = if (kind == WidgetKind.SCENE) scene else when (random.nextInt(10)) {
+        in 0..3 -> scene
         in 4..6 -> Background.Solid(pick(swatches))
         // Two colours that share a readable text colour. Most pairs do.
         else -> generateSequence { Background.Gradient(pick(swatches), pick(swatches)) }
@@ -16,15 +17,15 @@ fun WidgetDesign.surprise(random: Random = Random.Default): WidgetDesign {
     }
     val readable = swatches.filter { Contrast.worst(it, background.colors()) >= Contrast.AA }
     val color = if (readable.isEmpty() || random.nextInt(3) == 0) TextColor.Auto else TextColor.Custom(pick(readable))
-    val scene = background is Background.Scene
+    val onScene = background is Background.Scene
     val border = pick(listOf(Border.NONE, Border.NONE, Border.THIN, Border.THICK))
     return copy(
         background = background,
-        text = if (scene) TextColor.Auto else color,
+        text = if (onScene) TextColor.Auto else color,
         face = pick(Face.entries),
         textSize = TextSize.NORMAL,
         bold = random.nextInt(4) == 0,
-        align = if (scene) Align.START else pick(Align.entries),
+        align = if (onScene) Align.START else pick(Align.entries),
         vertical = pick(Vertical.entries),
         padding = pick(listOf(12, 16, 20)),
         corners = pick(Corners.entries),
@@ -32,6 +33,7 @@ fun WidgetDesign.surprise(random: Random = Random.Default): WidgetDesign {
         borderColor = pick(swatches),
         shadow = random.nextInt(4) == 0,
         opacity = 100,
+        icons = pick(IconStyle.entries),
     )
 }
 

@@ -17,7 +17,7 @@ if len(sys.argv) > 1:
     font = "@font-face{font-family:Pixelify;src:url(data:font/ttf;base64,%s)}" % base64.b64encode(open(sys.argv[1], "rb").read()).decode()
 colors = json.loads((ROOT / "art/app/palette.json").read_text())["colors"]
 S = {k: scene(k) for k in ("dawn", "day", "sunset", "night")}
-SMALL = {k: scene(k, 80, name="azadi_square") for k in ("day", "night")}
+SMALL = {k: scene(k, 80, name="azadi_small") for k in ("day", "night")}
 LARGE = scene("day", top=80)
 LARGE_N = scene("night", top=80)
 

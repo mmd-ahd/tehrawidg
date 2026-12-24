@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/line"
     android:paddingHorizontal="4dp"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
+    android:fallbackLineSpacing="false"
     android:fontFamily="sans-serif"
     android:format12Hour="h:mm"
     android:format24Hour="HH:mm"
@@ -11,4 +13,5 @@
     android:maxLines="1"
     android:shadowColor="@color/halo_dark"
     android:shadowRadius="8"
-    android:textDirection="ltr" />
+    android:textDirection="ltr"
+    tools:targetApi="28" />

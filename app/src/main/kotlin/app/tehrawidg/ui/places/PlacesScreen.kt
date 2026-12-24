@@ -84,6 +84,7 @@ import app.tehrawidg.domain.AqiLevel
 import app.tehrawidg.domain.Place
 import app.tehrawidg.domain.TemperatureUnit
 import app.tehrawidg.domain.WeatherException
+import app.tehrawidg.ui.common.EmptyCat
 import app.tehrawidg.ui.theme.PixelCorners
 import java.time.Instant
 
@@ -273,6 +274,7 @@ private fun Problem(reason: WeatherException.Reason) {
 @Composable
 private fun NoPlaces() {
     Column(Modifier.content().padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        EmptyCat(Modifier.padding(bottom = 8.dp))
         Text(stringResource(R.string.places_empty_title), style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.places_empty_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

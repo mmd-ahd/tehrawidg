@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Export what the app needs besides art/app itself.
+"""Write app/src/test/resources/scenes/: scenes drawn by compose.py. SceneArtTest checks that the app draws the same pixels.
 
-- app/src/test/resources/scenes/: scenes drawn by compose.py. SceneArtTest checks that the app draws the same pixels.
-- res/drawable-nodpi/preview_*.png: pictures for the widget picker on phones without generated previews.
-"""
+The file names say what is drawn: scene-part-width-top-moon-weather-season-holiday. "none" is a moon below the horizon."""
+from itertools import count
+from multiprocessing import Pool
 from PIL import Image
 from compose import DATA, ROOT, compose
 
 golden = ROOT / "app/src/test/resources/scenes"
-golden.mkdir(parents=True, exist_ok=True)
-for old in golden.glob("*.png"):
-    old.unlink()
-for name in DATA["scenes"]:
-    for time in DATA["times"]:
-        for w, top, moon in ((160, 0, .12), (88, 17, .5), (213, 91, .8), (420, 4, .3)):
-            Image.fromarray(compose(name, time, w, top, moon)).save(golden / f"{name}-{time}-{w}-{top}-{moon}.png")
-res = ROOT / "app/src/main/res/drawable-nodpi"
-res.mkdir(parents=True, exist_ok=True)
-for name, time in (("weather", "day"), ("clock", "sunset")):
-    im = Image.fromarray(compose("azadi", time)).quantize(32)
-    im.resize((im.width * 4, im.height * 4), Image.NEAREST).save(res / f"preview_{name}.png", optimize=True)
+SIZES = ((160, 0, .12), (88, 17, None), (213, 91, .8), (420, 4, .3))
+WEATHER = ("clear", *DATA["weather"])
+SEASONS = tuple(DATA["seasons"])
+
+def jobs():
+    """Every scene in every light and size, and every weather, season and holiday in turn."""
+    n = count()
+    for name in DATA["scenes"]:
+        for part in ("dawn", "day", "sunset", "night"):
+            for w, top, moon in SIZES:
+                i = next(n)
+                yield name, part, w, top, moon, WEATHER[i % len(WEATHER)], SEASONS[i // 3 % 4], (None, None, "nowruz", None, "yalda")[i % 5]
+
+def write(job):
+    im = Image.fromarray(compose(*job))
+    im.quantize(256).save(golden / ("-".join("none" if v is None else str(v) for v in job) + ".png"), optimize=True)
+
+if __name__ == "__main__":
+    golden.mkdir(parents=True, exist_ok=True)
+    for old in golden.glob("*.png"):
+        old.unlink()
+    with Pool(8) as pool:
+        pool.map(write, jobs())

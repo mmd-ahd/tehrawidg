@@ -2,6 +2,7 @@ package app.tehrawidg.ui
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,11 +12,13 @@ import androidx.compose.ui.test.performClick
 import app.tehrawidg.Isfahan
 import app.tehrawidg.Noon
 import app.tehrawidg.Toronto
+import app.tehrawidg.previews
 import app.tehrawidg.domain.Condition
 import app.tehrawidg.domain.Forecast
 import app.tehrawidg.domain.Place
 import app.tehrawidg.domain.Reading
 import app.tehrawidg.domain.WeatherException.Reason
+import app.tehrawidg.ui.common.LocalPreviews
 import app.tehrawidg.ui.places.CitySearchScreen
 import app.tehrawidg.ui.places.PlaceRow
 import app.tehrawidg.ui.places.PlacesScreen
@@ -39,6 +42,7 @@ private const val PHONE = "w411dp-h891dp-xxhdpi"
 @Config(qualifiers = PHONE)
 class PlacesScreenshotTest {
     @get:Rule val compose = createComposeRule()
+    private val previews = previews()
 
     private fun today(high: Double, low: Double) = Forecast.Day(LocalDate.of(2026, 12, 24), high, low, null, null)
 
@@ -53,8 +57,8 @@ class PlacesScreenshotTest {
     private val isfahan = PlaceRow(Isfahan, LocalTime.of(12, 0), null, null, null, null)
 
     @Composable
-    private fun Screen(state: PlacesUiState, dark: Boolean = false, onRemove: (Place) -> Unit = {}) = TehraTheme(dark) {
-        PlacesScreen(state, is24Hour = true, SnackbarHostState(), {}, {}, {}, { _, _ -> }, onRemove)
+    private fun Screen(state: PlacesUiState, dark: Boolean = false, onRemove: (Place) -> Unit = {}) = CompositionLocalProvider(LocalPreviews provides previews) {
+        TehraTheme(dark) { PlacesScreen(state, is24Hour = true, SnackbarHostState(), {}, {}, {}, { _, _ -> }, onRemove) }
     }
 
     private fun capture(name: String) = compose.onRoot().captureRoboImage("src/test/screenshots/places_$name.png")

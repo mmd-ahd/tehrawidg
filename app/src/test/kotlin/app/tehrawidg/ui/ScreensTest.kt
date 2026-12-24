@@ -40,6 +40,7 @@ import app.tehrawidg.domain.design.WidgetDesign
 import app.tehrawidg.domain.design.WidgetKind
 import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.previews
 import app.tehrawidg.ui.common.LocalPreviews
 import app.tehrawidg.ui.common.Previews
 import app.tehrawidg.ui.editor.DesignEdits
@@ -76,7 +77,7 @@ class ScreensTest {
     @get:Rule val compose = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val previews = Previews(BackdropRenderer(context, SceneRenderer(context), PhotoStore(context, FakeClock())), Dispatchers.Unconfined)
+    private val previews = previews()
     private val snapshot = previewSnapshot().let { it.copy(places = it.places + Isfahan) }
 
     private fun show(dark: Boolean = false, content: @Composable () -> Unit) = compose.setContent {
@@ -186,8 +187,20 @@ class ScreensTest {
         var opened: Pair<WidgetKind, Preset>? = null
         show { GalleryScreen(snapshot) { kind, preset -> opened = kind to preset } }
         capture("gallery")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Wallpaper colors"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Sun and moon") and hasText("Alborz dusk"))
         capture("gallery_end")
+        compose.onNode(hasText("Alborz dusk") and hasText("Sun and moon")).performClick()
+        assertEquals(WidgetKind.SUN to Preset.DUSK, opened)
+    }
+
+    @Test
+    fun `a chosen kind shows every design it has`() {
+        var opened: Pair<WidgetKind, Preset>? = null
+        show { GalleryScreen(snapshot) { kind, preset -> opened = kind to preset } }
+        compose.onNode(hasText("Clock") and !hasText("Night drive")).performClick()
+        capture("gallery_clock")
+        for (preset in Preset.entries) compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(preset.title) and hasText("Clock"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Fresh snow"))
         compose.onNode(hasText("Fresh snow") and hasText("Clock")).performClick()
         assertEquals(WidgetKind.CLOCK to Preset.FRESH_SNOW, opened)
     }

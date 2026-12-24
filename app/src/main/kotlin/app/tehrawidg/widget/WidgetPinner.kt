@@ -7,11 +7,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import app.tehrawidg.domain.WidgetSnapshot
 import app.tehrawidg.domain.design.DesignFile
 import app.tehrawidg.domain.design.WidgetDesign
+import app.tehrawidg.domain.design.WidgetKind
 import app.tehrawidg.render.BackdropRenderer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicInteger
@@ -41,16 +40,12 @@ class WidgetPinner @Inject constructor(
         val placed = PendingIntent.getBroadcast(
             context, requests.incrementAndGet(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_ONE_SHOT or mutable,
         )
-        val preview = design.draw(context, snapshot, PREVIEW_SIZE, renderer)
+        val preview = design.draw(context, snapshot, if (design.kind == WidgetKind.ANALOG) TehraWidget.SQUARE else TehraWidget.WIDE, renderer, isPreview = true)
         requested = design
         return manager.requestPinAppWidget(
             ComponentName(context, design.kind.receiver),
             Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, preview) },
             placed,
         )
-    }
-
-    private companion object {
-        val PREVIEW_SIZE = DpSize(320.dp, 160.dp)
     }
 }

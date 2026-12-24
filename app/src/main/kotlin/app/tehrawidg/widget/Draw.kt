@@ -3,6 +3,7 @@ package app.tehrawidg.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.widget.RemoteViews
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
@@ -16,8 +17,10 @@ val WidgetKind.widget: TehraWidget get() = WIDGETS.getValue(receiver)
 
 /** Builds the views a launcher would get for a widget of this [size]. */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class) // Glance's only way to draw a widget outside the home screen.
-suspend fun WidgetDesign.draw(context: Context, snapshot: WidgetSnapshot, size: DpSize, renderer: BackdropRenderer): RemoteViews =
-    GlanceRemoteViews().compose(context, size) { kind.widget.Content(snapshot, this@draw, renderer) }.remoteViews
+suspend fun WidgetDesign.draw(context: Context, snapshot: WidgetSnapshot, size: DpSize, renderer: BackdropRenderer, isPreview: Boolean = false): RemoteViews =
+    GlanceRemoteViews().compose(context, size) {
+        CompositionLocalProvider(LocalIsPreview provides isPreview) { kind.widget.Content(snapshot, this@draw, renderer) }
+    }.remoteViews
 
 /** The size a placed widget has when the phone is held upright. Null if the launcher hasn't said. */
 fun AppWidgetManager.placedSize(widgetId: Int): DpSize? {

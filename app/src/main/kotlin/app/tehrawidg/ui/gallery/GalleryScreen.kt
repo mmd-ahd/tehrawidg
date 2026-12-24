@@ -73,7 +73,8 @@ fun GalleryRoute(onOpen: (WidgetKind, Preset) -> Unit, viewModel: GalleryViewMod
 @Composable
 fun GalleryScreen(snapshot: WidgetSnapshot, onOpen: (WidgetKind, Preset) -> Unit) {
     var only by rememberSaveable { mutableStateOf<WidgetKind?>(null) }
-    val cards = Preset.entries.flatMap { preset -> WidgetKind.entries.filter { only == null || it == only }.map { it to preset } }
+    // First one of each kind, in different looks. A chosen kind shows every look it has.
+    val cards = only?.let { kind -> Preset.entries.filter { it.suits(kind) }.map { kind to it } } ?: FIRST_LOOKS.toList()
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { insets ->
         CardGrid(insets) {
             item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
@@ -91,6 +92,19 @@ fun GalleryScreen(snapshot: WidgetSnapshot, onOpen: (WidgetKind, Preset) -> Unit
         }
     }
 }
+
+private val FIRST_LOOKS = mapOf(
+    WidgetKind.SCENE to Preset.EVERY_DAY,
+    WidgetKind.WEATHER to Preset.AZADI,
+    WidgetKind.CLOCK to Preset.NIGHT_DRIVE,
+    WidgetKind.HOURLY to Preset.GOLDEN_HOUR,
+    WidgetKind.DAILY to Preset.FIRST_LIGHT,
+    WidgetKind.ANALOG to Preset.TURQUOISE,
+    WidgetKind.DATE to Preset.POSTCARD,
+    WidgetKind.WORLD to Preset.BRIDGE_LIGHTS,
+    WidgetKind.AIR to Preset.FRESH_SNOW,
+    WidgetKind.SUN to Preset.DUSK,
+)
 
 @Composable
 fun CardGrid(insets: PaddingValues, content: LazyGridScope.() -> Unit) = LazyVerticalGrid(

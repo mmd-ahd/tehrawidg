@@ -3,6 +3,8 @@ package app.tehrawidg.ui.editor
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,12 +40,15 @@ import app.tehrawidg.domain.Place
 import app.tehrawidg.domain.design.Align
 import app.tehrawidg.domain.design.Background
 import app.tehrawidg.domain.design.Border
+import app.tehrawidg.domain.design.City
 import app.tehrawidg.domain.design.Corners
 import app.tehrawidg.domain.design.Element
 import app.tehrawidg.domain.design.Face
 import app.tehrawidg.domain.design.Hours
+import app.tehrawidg.domain.design.IconStyle
 import app.tehrawidg.domain.design.PixelSize
 import app.tehrawidg.domain.design.SceneLight
+import app.tehrawidg.domain.design.SceneView
 import app.tehrawidg.domain.design.Swatch
 import app.tehrawidg.domain.design.TapAction
 import app.tehrawidg.domain.design.TextColor
@@ -116,7 +122,8 @@ private fun SceneTab(design: WidgetDesign, edits: DesignEdits) {
     val background = design.background
     fun set(new: Background) = edits.change { it.copy(background = new) }
     val kinds = Kind.entries.filter { it != Kind.SYSTEM || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || background == Background.System }
-    TitledChoice(stringResource(R.string.background), kinds, background.kind, { stringResource(it.label) }, { kind ->
+    // The scene widget is the picture itself.
+    if (design.kind != WidgetKind.SCENE) TitledChoice(stringResource(R.string.background), kinds, background.kind, { stringResource(it.label) }, { kind ->
         if (kind != background.kind) when (kind) {
             Kind.SCENE -> set(Background.Scene())
             Kind.PHOTO -> edits.choosePhoto()
@@ -128,8 +135,13 @@ private fun SceneTab(design: WidgetDesign, edits: DesignEdits) {
     })
     when (background) {
         is Background.Scene -> {
-            TitledChoice(stringResource(R.string.scene_light), SceneLight.entries, background.light, { stringResource(it.label) }) { set(Background.Scene(it)) }
+            TitledChoice(stringResource(R.string.scene_view), SceneView.entries, background.view, { stringResource(it.label) }) { set(background.copy(view = it)) }
+            if (background.view == SceneView.ROTATE) Note(stringResource(R.string.scene_rotate_note))
+            if (background.view == SceneView.MATCH) Note(stringResource(R.string.scene_match_note))
+            TitledChoice(stringResource(R.string.scene_light), SceneLight.entries, background.light, { stringResource(it.label) }) { set(background.copy(light = it)) }
             if (background.light == SceneLight.REAL) Note(stringResource(R.string.scene_light_note))
+            SwitchRow(stringResource(R.string.scene_weather), background.weather, { set(background.copy(weather = it)) }, Modifier.padding(top = 8.dp), note = stringResource(R.string.scene_weather_note))
+            SwitchRow(stringResource(R.string.scene_calendar), background.calendar, { set(background.copy(calendar = it)) }, note = stringResource(R.string.scene_calendar_note))
         }
         is Background.Photo -> {
             SideButton(stringResource(R.string.change_photo), edits.choosePhoto, Modifier.padding(top = 8.dp))
@@ -185,7 +197,7 @@ private fun BorderColor(design: WidgetDesign, edits: DesignEdits) =
 @Composable
 private fun TextTab(design: WidgetDesign, edits: DesignEdits) {
     TitledChoice(stringResource(R.string.font), Face.entries, design.face, { stringResource(it.label) }) { face -> edits.change { it.copy(face = face) } }
-    if (design.face == Face.PIXEL && design.kind == WidgetKind.CLOCK) Note(stringResource(R.string.font_pixel_clock_note))
+    if (design.face == Face.PIXEL && Element.TIME in design.kind.elements) Note(stringResource(R.string.font_pixel_clock_note))
     TitledChoice(stringResource(R.string.text_size), TextSize.entries, design.textSize, { stringResource(it.label) }) { size -> edits.change { it.copy(textSize = size) } }
     SwitchRow(stringResource(R.string.text_bold), design.bold, { bold -> edits.change { it.copy(bold = bold) } }, Modifier.padding(top = 8.dp))
 }
@@ -217,9 +229,11 @@ private fun LayoutTab(design: WidgetDesign, edits: DesignEdits) {
             )
         }
     }
-    if (design.kind == WidgetKind.CLOCK) Note(stringResource(R.string.layout_note))
-    TitledChoice(stringResource(R.string.align), Align.entries, design.align, { stringResource(it.label) }) { align -> edits.change { it.copy(align = align) } }
-    if (design.background is Background.Scene) {
+    if (design.kind != WidgetKind.WORLD) Note(stringResource(R.string.layout_note))
+    if (design.kind != WidgetKind.WORLD) TitledChoice(stringResource(R.string.align), Align.entries, design.align, { stringResource(it.label) }) { align -> edits.change { it.copy(align = align) } }
+    if (!design.kind.isOneBlock) {
+        // Fills the widget, so there is nothing to move up or down.
+    } else if (design.background is Background.Scene) {
         SectionTitle(stringResource(R.string.vertical))
         Note(stringResource(R.string.vertical_scene_note))
     } else {
@@ -233,6 +247,9 @@ private fun LayoutTab(design: WidgetDesign, edits: DesignEdits) {
 
 @Composable
 private fun ShapeTab(design: WidgetDesign, edits: DesignEdits) {
+    if (design.kind.hasIcons) {
+        TitledChoice(stringResource(R.string.icons), IconStyle.entries, design.icons, { stringResource(it.label) }) { icons -> edits.change { it.copy(icons = icons) } }
+    }
     TitledChoice(
         stringResource(R.string.corners), Corners.entries, design.corners,
         { corners -> corners.label?.let { stringResource(it) } ?: stringResource(R.string.dp, corners.dp ?: 0) },
@@ -251,20 +268,48 @@ private fun ShapeTab(design: WidgetDesign, edits: DesignEdits) {
 
 @Composable
 private fun MoreTab(design: WidgetDesign, places: List<Place>, edits: DesignEdits) {
-    when (design.kind) {
-        WidgetKind.WEATHER -> {
-            val names = places.associate { it.id to it.name }
-            TitledChoice(
-                stringResource(R.string.city), listOf(null) + places.map { it.id }, design.placeId.takeIf { it in names },
-                { id -> names[id] ?: stringResource(R.string.city_first) },
-            ) { id -> edits.change { it.copy(placeId = id) } }
-            TitledChoice(stringResource(R.string.unit), UnitChoice.entries, design.unit, { stringResource(it.label) }) { unit -> edits.change { it.copy(unit = unit) } }
-        }
-        WidgetKind.CLOCK ->
-            TitledChoice(stringResource(R.string.hours), Hours.entries, design.hours, { stringResource(it.label) }) { hours -> edits.change { it.copy(hours = hours) } }
+    if (design.kind == WidgetKind.WORLD) CitiesSetting(design.cities, places) { cities -> edits.change { it.copy(cities = cities) } }
+    if (design.kind.hasPlace) {
+        val names = places.associate { it.id to it.name }
+        TitledChoice(
+            stringResource(R.string.city), listOf(null) + places.map { it.id }, design.placeId.takeIf { it in names },
+            { id -> names[id] ?: stringResource(R.string.city_first) },
+        ) { id -> edits.change { it.copy(placeId = id) } }
+    }
+    if (design.kind.hasTemperature) {
+        TitledChoice(stringResource(R.string.unit), UnitChoice.entries, design.unit, { stringResource(it.label) }) { unit -> edits.change { it.copy(unit = unit) } }
+    }
+    if (design.kind.hasTimes) {
+        TitledChoice(stringResource(R.string.hours), Hours.entries, design.hours, { stringResource(it.label) }) { hours -> edits.change { it.copy(hours = hours) } }
     }
     SectionTitle(stringResource(R.string.tap))
     TapChoice(design, edits)
+}
+
+/** The cities of a world clock in order, and the ones that can be added: the user's places first. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CitiesSetting(cities: List<City>, places: List<Place>, onChange: (List<City>) -> Unit) {
+    SectionTitle(stringResource(R.string.cities))
+    Note(stringResource(R.string.cities_note))
+    cities.forEachIndexed { index, city ->
+        fun move(by: Int) = onChange(cities.toMutableList().apply { add(index + by, removeAt(index)) })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton({ move(-1) }, enabled = index > 0) { Icon(painterResource(R.drawable.ic_up), stringResource(R.string.move_line_up, city.name)) }
+            IconButton({ move(1) }, enabled = index < cities.lastIndex) { Icon(painterResource(R.drawable.ic_down), stringResource(R.string.move_line_down, city.name)) }
+            Text(city.name, Modifier.weight(1f).padding(start = 8.dp))
+            TextButton({ onChange(cities - city) }, enabled = cities.size > City.COUNT.first) { Text(stringResource(R.string.remove)) }
+        }
+    }
+    SectionTitle(stringResource(R.string.add_other_city))
+    if (cities.size == City.COUNT.last) {
+        Note(stringResource(R.string.cities_full))
+    } else {
+        val more = (places.map { City(it.name, it.zoneId) } + City.SUGGESTED).filter { it.zone != null }.distinctBy { it.name } - cities.toSet()
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (city in more) AssistChip({ onChange(cities + city) }, { Text(city.name) })
+        }
+    }
 }
 
 @Composable
@@ -275,7 +320,7 @@ private fun TapChoice(design: WidgetDesign, edits: DesignEdits) {
     fun set(tap: TapAction) = edits.change { it.copy(tap = tap) }
     Column(Modifier.selectableGroup()) {
         TapRow(R.string.tap_open, design.tap == TapAction.OpenApp) { set(TapAction.OpenApp) }
-        if (design.kind == WidgetKind.WEATHER || design.tap == TapAction.Refresh) TapRow(R.string.tap_refresh, design.tap == TapAction.Refresh) { set(TapAction.Refresh) }
+        if (design.kind.hasPlace || design.tap == TapAction.Refresh) TapRow(R.string.tap_refresh, design.tap == TapAction.Refresh) { set(TapAction.Refresh) }
         TapRow(R.string.tap_alarms, design.tap == TapAction.Alarms) { set(TapAction.Alarms) }
         val name = chosen?.let { app -> apps?.firstOrNull { it.packageName == app.packageName }?.name }
         TapRow(if (name == null) stringResource(R.string.tap_app) else stringResource(R.string.tap_app_chosen, name), chosen != null) { choosing = true }

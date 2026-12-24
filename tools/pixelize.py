@@ -3,7 +3,7 @@
 
 usage: pixelize.py IN OUT.png --size WxH [--fit WxH] [--anchor bottom|top|center]
                    [--no-key] [--colors name,name,...] [--symmetric]
-                   [--crop X0,Y0,X1,Y1] [--stretch]
+                   [--crop X0,Y0,X1,Y1] [--stretch] [--detail]
 
 1. remove the key colour (#FF00FF, tolerant of JPEG noise) and crop
 2. downscale to the exact canvas: each target pixel takes the dominant palette
@@ -98,6 +98,7 @@ def main():
     p.add_argument("--symmetric", action="store_true", help="mirror the left half's outline onto the right")
     p.add_argument("--crop", help="use only this part of the source, in source pixels")
     p.add_argument("--stretch", action="store_true", help="fill --fit exactly; for ground planes, where it only changes the viewing angle")
+    p.add_argument("--detail", action="store_true", help="keep single pixels, for a source that is already on a clean grid")
     a = p.parse_args()
 
     W, H = map(int, a.size.split("x"))
@@ -127,7 +128,8 @@ def main():
         solid = np.concatenate([half, half[:, ::-1][:, fw % 2:]], 1) != n
         mirrored = np.concatenate([half, half[:, ::-1][:, fw % 2:]], 1)
         small = np.where(solid, np.where(small == n, mirrored, small), n)
-    small = remove_strays(small, n)
+    if not a.detail:
+        small = remove_strays(small, n)
 
     if fw > W or fh > H:  # --fit larger than --size: keep the anchored part
         x, y = max(0, (fw - W) // 2), {"bottom": max(0, fh - H), "top": 0, "center": max(0, (fh - H) // 2)}[a.anchor]

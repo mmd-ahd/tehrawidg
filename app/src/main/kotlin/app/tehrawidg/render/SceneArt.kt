@@ -1,6 +1,8 @@
 package app.tehrawidg.render
 
 import app.tehrawidg.domain.DayPart
+import app.tehrawidg.domain.SceneMoment
+import app.tehrawidg.domain.SceneWeather
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -19,7 +21,8 @@ import kotlin.math.sqrt
 
 /**
  * Draws a scene from the files in `art/app`: a palette, sprites and `scenes.json`, which says what goes where and how
- * colours change with the time of day. `tools/compose.py` does the same on a computer and SceneArtTest compares both.
+ * colours change with the time of day, the weather and the season. `tools/compose.py` explains the format and does the
+ * same on a computer. SceneArtTest compares both, pixel by pixel.
  */
 class SceneArt(palette: String, scenes: String, private val loadSprite: (String) -> Pixels) {
     private val colors: Map<String, Int> = Json.parseToJsonElement(palette).jsonObject.getValue("colors").jsonArray
@@ -28,134 +31,252 @@ class SceneArt(palette: String, scenes: String, private val loadSprite: (String)
     private val root = Json.parseToJsonElement(scenes).jsonObject
     private val frameWidth = root.getValue("frame").jsonArray[0].jsonPrimitive.int
     private val frameHeight = root.getValue("frame").jsonArray[1].jsonPrimitive.int
-    private val horizon = root.getValue("horizon").jsonPrimitive.int
-    private val times = DayPart.entries.associateWith { Time(root.getValue("times").jsonObject.getValue(it.key).jsonObject) }
-    private val scenes = root.getValue("scenes").jsonObject.mapValues { Scene(it.value.jsonObject) }
+    private val times = root.getValue("times").jsonObject.keys.associateWith { Time(named("times", it)) }
+    private val weathers = root.getValue("weather").jsonObject.mapValues { Weather(it.value.jsonObject) }
+    private val scenes = root.getValue("scenes").jsonObject.keys.associateWith { Scene(named("scenes", it)) }
+    private val holidays = root.getValue("holidays").jsonObject.mapValues { it.value.jsonArray.map { layer -> Layer(layer.jsonArray, hasRole = false) } }
+    private val seasons = root.getValue("seasons").jsonObject.mapValues { season -> season.value.jsonObject.mapValues { swap(it.value) } }
     private val sprites = mutableMapOf<String, Pixels>()
 
     fun color(name: String): Int = colors.getValue(name)
+
+    fun sprite(name: String): Pixels = synchronized(sprites) { sprites.getOrPut(name) { loadSprite(name) } }
+
+    /** An entry with everything it takes over from another one. */
+    private fun named(group: String, key: String): JsonObject {
+        val entry = root.getValue(group).jsonObject.getValue(key).jsonObject
+        return JsonObject(entry["from"]?.let { named(group, it.text) }.orEmpty() + entry)
+    }
 
     /**
      * The part of the picture kept free for text, from the top left corner, in art pixels. Tall pictures also have a
      * headline: a strip above the sun that is nearly as wide as the picture.
      */
     class TextSpace(val right: Int, val bottom: Int, val headlineRight: Int, val headlineBottom: Int) {
-        /** [margin] keeps stars and clouds from touching the last line. */
+        /** [margin] keeps stars, clouds and rain from touching the last line. Pictures with a bleed need at least as much. */
         fun contains(x: Int, y: Int, margin: Int = 0) =
             (x < right + margin / 2 && y < bottom + margin) ||
                 (headlineBottom > 0 && x < headlineRight && y < headlineBottom + margin)
     }
 
-    fun textSpace(scene: String, width: Int, extraTop: Int): TextSpace = with(scenes.getValue(scene)) {
-        val left = left(width)
-        val tall = extraTop >= TALL
-        TextSpace(
-            right = calm[2] + left,
-            bottom = stretch(calm[3], extraTop),
-            headlineRight = headline[0] + left,
-            headlineBottom = if (tall) stretch(headline[1], extraTop) - 11 else 0,
-        )
-    }
+    /** [bleed] is how many columns more the picture has on each side than the widget it is for. */
+    fun textSpace(sceneName: String, width: Int, extraTop: Int, bleed: Int): TextSpace =
+        scenes.getValue(sceneName).let { it.textSpace(it.left(width + 2 * bleed) - bleed, extraTop) }
+
+    private fun Scene.textSpace(left: Int, extraTop: Int) = TextSpace(
+        right = calm[2] + left,
+        bottom = stretch(calm[3], extraTop),
+        headlineRight = headline[0] + left,
+        headlineBottom = if (extraTop >= TALL) stretch(headline[1], extraTop) - 11 else 0,
+    )
 
     /** A wider picture shows more of the scene. [extraTop] rows stretch the sky and leave the ground alone. */
-    fun compose(sceneName: String, part: DayPart, width: Int, extraTop: Int, moonAge: Double): Pixels {
-        val time = times.getValue(part)
-        val scene = scenes.getValue(sceneName)
-        val image = Pixels(width, frameHeight + extraTop)
-        val left = left(width)
-        val text = textSpace(sceneName, width, extraTop)
+    /** The sun or moon is left out where it would be [isCovered] by something. */
+    fun compose(sceneName: String, moment: SceneMoment, width: Int, extraTop: Int, isCovered: (Int, Int) -> Boolean = { _, _ -> false }): Pixels =
+        Painter(scenes.getValue(sceneName), moment, width, extraTop, isCovered).paint()
 
-        drawSky(image, time, extraTop)
-        val body = scene.body[part.key]?.let { (x, y) -> x + left to stretch(y, extraTop) } ?: (0 to 0)
-        if (time.stars) drawStars(image, text, extraTop, body)
-        for (streak in time.streaks) {
-            if (!text.contains(streak.x + left, stretch(streak.y, extraTop), margin = 4)) streak.draw(image, left) { stretch(it, extraTop) }
-        }
-        when (time.body) {
-            "low_sun" -> {
-                disc(image, body, 8, color("taxi"))
-                disc(image, body, 6, color("lamp"))
-            }
-            "sun" -> {
-                disc(image, body, 6, color("lamp"))
-                disc(image, body, 4, color("snow"))
-            }
-            "moon" -> drawMoon(image, body, moonAge)
-        }
-        for (layer in scene.layers) drawLayer(image, layer, time.swapFor(layer.role), left, extraTop)
-        for (light in scene.lights[part.key].orEmpty()) light.draw(image, left) { it + extraTop }
-        return image
-    }
+    /** Extra width goes to both sides, unless high mountains at the left would get behind the text. */
+    private fun Scene.left(width: Int) = minOf((width - frameWidth).floorDiv(2), mostLeft)
 
-    private fun left(width: Int) = (width - frameWidth).floorDiv(2)
+    /** One picture in the making. */
+    private inner class Painter(val scene: Scene, val moment: SceneMoment, val width: Int, val extraTop: Int, val isCovered: (Int, Int) -> Boolean) {
+        val height = frameHeight + extraTop
+        val image = Pixels(width, height)
+        val left = scene.left(width)
+        val text = scene.textSpace(left, extraTop)
+        val part = moment.part.key
+        val season = moment.season.name.lowercase()
+        val weather = if (moment.weather == SceneWeather.CLEAR) Weather.CLEAR else weathers.getValue(moment.weather.name.lowercase())
+        val time = times.getValue(
+            when {
+                weather.lights == null -> scene.light[part] ?: part
+                moment.part == DayPart.DAY -> weather.lights[0]
+                moment.part == DayPart.NIGHT -> weather.lights[2]
+                else -> weather.lights[1]
+            },
+        )
 
-    private fun stretch(y: Int, extraTop: Int) = if (y <= horizon) y * (horizon + extraTop) / horizon else y + extraTop
+        /** Frame row to picture row. */
+        fun stretch(y: Int) = scene.stretch(y, extraTop)
 
-    private fun drawSky(image: Pixels, time: Time, extraTop: Int) {
-        var y = 0
-        for ((color, end) in time.sky) {
-            while (y < stretch(end, extraTop)) image.fillRow(y++, color)
-        }
-        if (!time.soft) return
-        for ((above, below) in time.sky.zipWithNext()) {
-            val edge = stretch(above.second, extraTop)
-            image.fillRow(edge - 4, below.first)
-            image.fillRow(edge - 2, below.first)
-            image.fillRow(edge + 1, above.first)
-        }
-    }
-
-    /** The same sky every night, with no stars behind the text or the moon. */
-    private fun drawStars(image: Pixels, text: TextSpace, extraTop: Int, moon: Pair<Int, Int>) {
-        var seed = 1405L
-        fun next(range: Int): Int {
-            seed = (seed * 1103515245 + 12345) and 0x7FFFFFFF
-            return ((seed shr 8) % range).toInt()
-        }
-        repeat((26 + extraTop / 2) * image.width / frameWidth) { i ->
-            val x = next(image.width)
-            val y = 1 + next(30 + extraTop)
-            if (!text.contains(x, y, margin = 4) && max(abs(x - moon.first), abs(y - moon.second)) > 9) {
-                image[x, y] = color(if (i % 3 == 0) "lamp" else "mist")
+        /** Whole numbers that look random and are the same every time. */
+        inner class Dice(var seed: Long) {
+            fun roll(range: Int): Int {
+                seed = (seed * 1103515245 + 12345) and 0x7FFFFFFF
+                return ((seed shr 8) % range).toInt()
             }
         }
-    }
 
-    private fun disc(image: Pixels, center: Pair<Int, Int>, r: Int, color: Int) {
-        for (y in -r..r) for (x in -r..r) {
-            if (5 * (x * x + y * y) <= 5 * r * r + 3 * r) image[center.first + x, center.second + y] = color
+        fun paint(): Pixels {
+            drawSky()
+            val at = scene.body[part].takeIf { time.body != null && (moment.part != DayPart.NIGHT || moment.moonAge != null) }
+            val body = at?.let { (x, y) -> x + left to stretch(y) }?.takeUnless { (x, y) -> isCovered(x, y) }
+            if (time.stars) drawStars(body)
+            for (streak in time.streaks) {
+                if (!text.contains(streak.x + left, stretch(streak.y), margin = 4)) streak.draw(stretch(streak.y))
+            }
+            if (body != null) when (time.body) {
+                "low_sun" -> {
+                    disc(body, 8, color("taxi"))
+                    disc(body, 6, color("lamp"))
+                }
+                "sun" -> {
+                    disc(body, 6, color("lamp"))
+                    disc(body, 4, color("snow"))
+                }
+                "moon" -> drawMoon(body, moment.moonAge ?: 0.0)
+            }
+            drawClouds()
+            drawGround()
+            for (light in scene.lights[part].orEmpty()) light.draw(light.y + extraTop)
+            for (thing in holidays[moment.holiday?.name?.lowercase()].orEmpty()) draw(thing, thing.x, thing.y + extraTop, "holiday")
+            drawAir()
+            return image
         }
-    }
 
-    /** As seen from the north: the right side is lit while the moon grows, the left while it shrinks. */
-    private fun drawMoon(image: Pixels, center: Pair<Int, Int>, age: Double) {
-        val r = 6
-        val edge = cos(2 * PI * age)
-        for (y in -r..r) {
-            val half = sqrt(r * r + 0.6 * r - y * y)
-            for (x in -r..r) {
-                val lit = if (age < 0.5) x > edge * half else x < -edge * half
-                if (abs(x) <= half && lit) image[center.first + x, center.second + y] = color("lamp")
+        private fun drawSky() {
+            var y = 0
+            for ((color, end) in time.sky) {
+                while (y < stretch(end)) image.fillRow(y++, color)
+            }
+            if (!time.soft) return
+            for ((above, below) in time.sky.zipWithNext()) {
+                val edge = stretch(above.second)
+                image.fillRow(edge - 4, below.first)
+                image.fillRow(edge - 2, below.first)
+                image.fillRow(edge + 1, above.first)
             }
         }
-    }
 
-    private fun drawLayer(image: Pixels, layer: Layer, swap: Map<Int, Int>, left: Int, extraTop: Int) {
-        val sprite = synchronized(sprites) { sprites.getOrPut(layer.sprite) { loadSprite(layer.sprite) } }
-        val w = sprite.width
-        val x0 = left + layer.x - w / 2
-        // Wide strips repeat as a mirror image where a very wide widget runs past them.
-        val columns = if (w > frameWidth) 0 until image.width else max(0, x0) until minOf(image.width, x0 + w)
-        for (x in columns) {
-            var sx = (x - x0).mod(2 * w)
-            if (sx >= w) sx = 2 * w - 1 - sx
-            if (layer.flip) sx = w - 1 - sx
-            for (sy in 0 until sprite.height) {
-                val color = sprite[sx, sy]
-                if (color ushr 24 != 0) image[x, sy + layer.y + extraTop] = swap[color] ?: color
+        /** The same sky every night, with no stars behind the text or the moon. */
+        private fun drawStars(moon: Pair<Int, Int>?) {
+            val dice = Dice(1405)
+            repeat((26 + extraTop / 2) * width / frameWidth) { i ->
+                val x = dice.roll(width)
+                val y = 1 + dice.roll(30 + extraTop)
+                val clear = moon == null || max(abs(x - moon.first), abs(y - moon.second)) > 9
+                if (clear && !text.contains(x, y, margin = 4)) image[x, y] = color(if (i % 3 == 0) "lamp" else "mist")
             }
         }
+
+        private fun disc(center: Pair<Int, Int>, r: Int, color: Int) {
+            for (y in -r..r) for (x in -r..r) {
+                if (5 * (x * x + y * y) <= 5 * r * r + 3 * r) image[center.first + x, center.second + y] = color
+            }
+        }
+
+        /** As seen from the north: the right side is lit while the moon grows, the left while it shrinks. */
+        private fun drawMoon(center: Pair<Int, Int>, age: Double) {
+            val r = 6
+            val edge = cos(2 * PI * age)
+            for (y in -r..r) {
+                val half = sqrt(r * r + 0.6 * r - y * y)
+                for (x in -r..r) {
+                    val lit = if (age < 0.5) x > edge * half else x < -edge * half
+                    if (abs(x) <= half && lit) image[center.first + x, center.second + y] = color("lamp")
+                }
+            }
+        }
+
+        /** Clouds never touch the text. In wide pictures the same ones come again. */
+        private fun drawClouds() {
+            for (cloud in weather.clouds) {
+                val art = sprite(cloud.sprite)
+                for (again in -2..2) {
+                    val x = cloud.x + again * frameWidth
+                    val y = stretch(cloud.y) - art.height / 2
+                    if (!text.contains(left + x - art.width / 2, y, margin = 4)) draw(cloud, x, y, "cloud")
+                }
+            }
+        }
+
+        private fun drawGround() {
+            var veiled = weather.veil == null
+            for (layer in scene.layers) {
+                if (!layer.isHere(season, weather)) continue
+                if (!veiled && layer.role !in FAR) {
+                    drawVeil(weather.veil!!)
+                    veiled = true
+                }
+                draw(layer, layer.x, layer.y + extraTop, layer.role, snowy = weather.cover && "bare" !in layer.tags)
+            }
+        }
+
+        /** Fog and smog get thicker towards the ground, in front of everything far away. */
+        private fun drawVeil(veil: List<Int>) {
+            val (first, last, most) = veil
+            for (y in max(0, first + extraTop) until last + extraTop) for (x in 0 until width) {
+                if (BAYER[y % 4 * 4 + x % 4] * (last - first) < most * (y - extraTop - first) && !text.contains(x, y, margin = 4)) {
+                    image[x, y] = time.bank
+                }
+            }
+        }
+
+        private fun drawAir() {
+            val dice = Dice(57)
+            val area = width * height
+            repeat(weather.rain * area / (frameWidth * frameHeight)) {
+                val x = dice.roll(width + 2)
+                val y = dice.roll(height)
+                for (k in 0 until 4) if (!text.contains(x - k / 2, y + k, margin = 4)) image[x - k / 2, y + k] = time.drop
+            }
+            repeat(weather.specks * area / (frameWidth * frameHeight)) { i ->
+                val x = dice.roll(width)
+                val y = dice.roll(height)
+                for (k in 0 until if (i % weather.double == 0) 2 else 1) {
+                    if (!text.contains(x + k, y, margin = 4)) image[x + k, y] = time.drop
+                }
+            }
+            repeat(weather.banks * width / frameWidth) {
+                val x = dice.roll(width + 20) - 20
+                val y = scene.horizon + extraTop - 8 + dice.roll(frameHeight - scene.horizon + 4)
+                val length = 10 + dice.roll(24)
+                for (k in 0 until length) {
+                    if (text.contains(x + k, y - 1, margin = 4)) continue
+                    image[x + k, y] = time.bank
+                    if (k > 3 && k < length - 5) image[x + k, y - 1] = time.bank
+                }
+            }
+        }
+
+        /** [x] is the centre in the frame, [y] the first row in the picture. */
+        private fun draw(layer: Layer, x: Int, y: Int, role: String, snowy: Boolean = false) {
+            val art = sprite(layer.sprite)
+            val swap = swapFor(role, layer.tags)
+            val snow = time.common.of(color("snow"))
+            val w = art.width
+            val x0 = left + x - w / 2
+            // Wide strips repeat as a mirror image where a very wide widget runs past them.
+            val columns = if (w > frameWidth) 0 until width else max(0, x0) until minOf(width, x0 + w)
+            for (column in columns) {
+                var sx = (column - x0).mod(2 * w)
+                if (sx >= w) sx = 2 * w - 1 - sx
+                if (layer.flip) sx = w - 1 - sx
+                for (sy in 0 until art.height) {
+                    val color = art[sx, sy]
+                    if (color ushr 24 == 0) continue
+                    val fallen = snowy && (sy == 0 || art[sx, sy - 1] ushr 24 == 0)
+                    image[column, sy + y] = if (fallen) snow else swap[color] ?: color
+                }
+            }
+        }
+
+        /** The colours that change: first with the season, then the weather, then the light. */
+        private fun swapFor(role: String, tags: List<String>): Map<Int, Int> {
+            val steps = tags.mapNotNull { seasons[season]?.get(it) } +
+                listOfNotNull(weather.swap[role]) + (time.common + time.byRole[role].orEmpty())
+            return colors.values.associateWith { steps.fold(it) { color, step -> step.of(color) } }
+        }
+
+        private fun Line.draw(row: Int) {
+            for (i in 0 until length) image[x + left + i, row] = color
+        }
     }
+
+    private fun Map<Int, Int>.of(color: Int) = this[color] ?: color
+
+    private fun swap(json: JsonElement?) =
+        json?.jsonObject.orEmpty().entries.associate { (from, to) -> color(from) to color(to.text) }
 
     private inner class Time(json: JsonObject) {
         val sky = json.getValue("sky").jsonArray.map { color(it.jsonArray[0].text) to it.jsonArray[1].jsonPrimitive.int }
@@ -163,41 +284,70 @@ class SceneArt(palette: String, scenes: String, private val loadSprite: (String)
         val stars = json["stars"]?.jsonPrimitive?.boolean == true
         val body = json["body"]?.takeIf { it != JsonNull }?.text
         val streaks = json["streaks"].lines()
-        private val common = swap(json.getValue("swap"))
-        private val byRole = listOf("background", "landmark", "foreground").associateWith { role -> common + swap(json[role]) }
+        val drop = color(json["drop"]?.text ?: "snow")
+        val bank = color(json["bank"]?.text ?: "mist")
+        val common = swap(json.getValue("swap"))
+        val byRole = ROLES.associateWith { swap(json[it]) }
+    }
 
-        fun swapFor(role: String) = byRole.getValue(role)
+    private class Weather(json: JsonObject) {
+        /** The kinds of light by day, at dawn and dusk, and at night. Null leaves the light as it is. */
+        val lights = json["lights"]?.jsonArray?.map { it.text }
+        val clouds = json["clouds"]?.jsonArray.orEmpty().map { Layer(it.jsonArray, hasRole = false) }
+        val veil = json["veil"]?.jsonArray?.map { it.jsonPrimitive.int }
+        val rain = json.count("rain")
+        val specks = json.count("specks")
+        val double = json.count("double")
+        val banks = json.count("banks")
+        val cover = json["cover"]?.jsonPrimitive?.boolean == true
+        val wet = json["wet"]?.jsonPrimitive?.boolean == true
+        lateinit var swap: Map<String, Map<Int, Int>>
 
-        private fun swap(json: JsonElement?) =
-            json?.jsonObject.orEmpty().entries.associate { (from, to) -> color(from) to color(to.text) }
+        private fun JsonObject.count(key: String) = this[key]?.jsonPrimitive?.int ?: 0
+
+        companion object {
+            val CLEAR = Weather(JsonObject(emptyMap())).also { it.swap = emptyMap() }
+        }
+    }
+
+    init {
+        for ((name, weather) in weathers) {
+            weather.swap = root.getValue("weather").jsonObject.getValue(name).jsonObject["swap"]?.jsonObject.orEmpty().mapValues { swap(it.value) }
+        }
     }
 
     private inner class Scene(json: JsonObject) {
+        val horizon = (json["horizon"] ?: root.getValue("horizon")).jsonPrimitive.int
         val calm = json.getValue("calm").jsonArray.map { it.jsonPrimitive.int }
+        val mostLeft = json["most_left"]?.jsonPrimitive?.int ?: Int.MAX_VALUE
         val headline = json.getValue("headline").jsonArray.map { it.jsonPrimitive.int }
         val body = json.getValue("body").jsonObject.mapValues { (_, at) -> at.jsonArray.map { it.jsonPrimitive.int } }
-        val layers = json.getValue("layers").jsonArray.map { Layer(it.jsonArray) }
+        val light = json["light"]?.jsonObject.orEmpty().mapValues { it.value.text }
+        val layers = json.getValue("layers").jsonArray.map { Layer(it.jsonArray, hasRole = true) }
         val lights = json["lights"]?.jsonObject.orEmpty().mapValues { it.value.lines() }
+
+        fun stretch(y: Int, extraTop: Int) = if (y <= horizon) y * (horizon + extraTop) / horizon else y + extraTop
     }
 
-    private class Layer(json: JsonArray) {
+    private class Layer(json: JsonArray, hasRole: Boolean) {
         val sprite = json[0].text
         val x = json[1].jsonPrimitive.int
         val y = json[2].jsonPrimitive.int
-        val role = json[3].text
-        val flip = json.drop(4).any { it.text == "flip" }
+        val role = if (hasRole) json[3].text else ""
+        val tags = json.drop(if (hasRole) 4 else 3).map { it.text }
+        val flip = "flip" in tags
+        private val only = tags.filter { it.startsWith("only:") }.map { it.removePrefix("only:") }
+
+        fun isHere(season: String, weather: Weather) =
+            (only.isEmpty() || season in only) && "not:$season" !in tags && !("dry" in tags && weather.wet)
     }
 
     /** A thin horizontal line of one colour: a cloud, a lit window, a headlight. */
     private inner class Line(json: JsonArray) {
         val x = json[0].jsonPrimitive.int
         val y = json[1].jsonPrimitive.int
-        private val length = json[2].jsonPrimitive.int
-        private val color = color(json[3].text)
-
-        fun draw(image: Pixels, left: Int, row: (Int) -> Int) {
-            for (i in 0 until length) image[x + left + i, row(y)] = color
-        }
+        val length = json[2].jsonPrimitive.int
+        val color = color(json[3].text)
     }
 
     private fun JsonElement?.lines() = this?.jsonArray.orEmpty().map { Line(it.jsonArray) }
@@ -205,6 +355,9 @@ class SceneArt(palette: String, scenes: String, private val loadSprite: (String)
     private companion object {
         /** Extra rows from which a picture counts as tall. */
         const val TALL = 50
+        val FAR = setOf("background", "city", "mountain")
+        val ROLES = FAR + setOf("landmark", "truss", "water", "tree", "foreground", "cloud", "holiday")
+        val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
         val DayPart.key get() = name.lowercase()
         val JsonElement.text get() = jsonPrimitive.content
     }

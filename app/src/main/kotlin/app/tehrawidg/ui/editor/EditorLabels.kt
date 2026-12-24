@@ -8,8 +8,11 @@ import app.tehrawidg.domain.design.Corners
 import app.tehrawidg.domain.design.Element
 import app.tehrawidg.domain.design.Face
 import app.tehrawidg.domain.design.Hours
+import app.tehrawidg.domain.design.IconStyle
+import app.tehrawidg.domain.design.Landmark
 import app.tehrawidg.domain.design.PixelSize
 import app.tehrawidg.domain.design.SceneLight
+import app.tehrawidg.domain.design.SceneView
 import app.tehrawidg.domain.design.TextSize
 import app.tehrawidg.domain.design.UnitChoice
 import app.tehrawidg.domain.design.Vertical
@@ -18,8 +21,16 @@ import app.tehrawidg.domain.design.WidgetKind
 @get:StringRes
 val WidgetKind.label: Int
     get() = when (this) {
-        WidgetKind.WEATHER -> R.string.kind_weather
-        WidgetKind.CLOCK -> R.string.kind_clock
+        WidgetKind.WEATHER -> R.string.widget_weather_name
+        WidgetKind.CLOCK -> R.string.widget_clock_name
+        WidgetKind.HOURLY -> R.string.widget_hourly_name
+        WidgetKind.DAILY -> R.string.widget_daily_name
+        WidgetKind.ANALOG -> R.string.widget_analog_name
+        WidgetKind.WORLD -> R.string.widget_world_name
+        WidgetKind.DATE -> R.string.widget_date_name
+        WidgetKind.AIR -> R.string.widget_air_name
+        WidgetKind.SUN -> R.string.widget_sun_name
+        WidgetKind.SCENE -> R.string.widget_scene_name
     }
 
 @get:StringRes
@@ -109,6 +120,17 @@ val Element.label: Int
         Element.TIME -> R.string.line_time
         Element.JALALI -> R.string.line_jalali
         Element.GREGORIAN -> R.string.line_gregorian
+        Element.ICON -> R.string.line_icon
+        Element.RAIN -> R.string.line_rain
+        Element.DAY -> R.string.line_day
+        Element.WEEKDAY -> R.string.line_weekday
+        Element.AQI -> R.string.line_aqi
+        Element.LEVEL -> R.string.line_level
+        Element.ADVICE -> R.string.line_advice
+        Element.PARTICLES -> R.string.line_particles
+        Element.SUN -> R.string.line_sun
+        Element.DAYLIGHT -> R.string.line_daylight
+        Element.MOON -> R.string.line_moon
     }
 
 /** Null for corners with a size, which is shown as a number. */
@@ -118,4 +140,29 @@ val Corners.label: Int?
         Corners.SYSTEM -> R.string.corners_system
         Corners.SQUARE -> R.string.corners_square
         else -> null
+    }
+
+@get:StringRes
+val Landmark.label: Int
+    get() = when (this) {
+        Landmark.AZADI -> R.string.scene_azadi
+        Landmark.MILAD -> R.string.scene_milad
+        Landmark.TABIAT -> R.string.scene_tabiat
+        Landmark.DAMAVAND -> R.string.scene_damavand
+        Landmark.VALIASR -> R.string.scene_valiasr
+        Landmark.BAZAAR -> R.string.scene_bazaar
+        Landmark.GOLESTAN -> R.string.scene_golestan
+        Landmark.DARBAND -> R.string.scene_darband
+    }
+
+@get:StringRes
+val SceneView.label: Int
+    get() = landmark?.label ?: if (this == SceneView.ROTATE) R.string.scene_rotate else R.string.scene_match
+
+@get:StringRes
+val IconStyle.label: Int
+    get() = when (this) {
+        IconStyle.PIXEL -> R.string.icons_pixel
+        IconStyle.OUTLINE -> R.string.icons_outline
+        IconStyle.FILLED -> R.string.icons_filled
     }

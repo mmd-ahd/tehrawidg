@@ -59,4 +59,28 @@ class SkyTest {
         assertEquals(0.5, moonAge(Instant.parse("2026-12-24T01:28:00Z")), 1 / month)
         assertEquals(0.25, moonAge(Instant.parse("2026-12-24T01:28:00Z").minus(Duration.ofDays(7))), 1.5 / month)
     }
+
+    @Test
+    fun `sunrise and sunset match the published tables`() {
+        fun close(expected: String, actual: Instant?, date: String) =
+            assertTrue("$date $expected: ${actual?.atZone(zone)}", Duration.between(at(date, expected), actual).abs() <= Duration.ofMinutes(2))
+        val winter = tehran.sunDay(LocalDate.parse("2026-12-21"), zone)
+        close("07:11", winter.sunrise, "2026-12-21")
+        close("16:55", winter.sunset, "2026-12-21")
+        val summer = tehran.sunDay(LocalDate.parse("2026-06-21"), zone)
+        close("04:48", summer.sunrise, "2026-06-21")
+        close("19:23", summer.sunset, "2026-06-21")
+        assertEquals("no sunrise in the polar night", SunDay(null, null), Spot(69.65, 18.96).sunDay(LocalDate.parse("2026-12-21"), ZoneId.of("Europe/Oslo")))
+    }
+
+    @Test
+    fun `the moon rises when the full moon should`() {
+        // A full moon stands opposite the sun: up all night and down at noon.
+        assertTrue(tehran.isMoonUp(at("2026-12-24", "00:30")))
+        assertTrue(!tehran.isMoonUp(at("2026-12-24", "12:00")))
+        assertEquals(MoonPhase.FULL, MoonPhase.of(moonAge(at("2026-12-24", "05:00"))))
+        assertEquals(MoonPhase.NEW, MoonPhase.of(0.99))
+        assertEquals(MoonPhase.FIRST_QUARTER, MoonPhase.of(0.25))
+        assertEquals(listOf(0, 50, 100, 50), listOf(0.0, 0.25, 0.5, 0.75).map(::moonLight))
+    }
 }

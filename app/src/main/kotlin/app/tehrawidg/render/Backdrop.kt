@@ -8,10 +8,10 @@ import androidx.annotation.ColorRes
 import androidx.core.graphics.scale
 import app.tehrawidg.R
 import app.tehrawidg.data.PhotoStore
-import app.tehrawidg.domain.DayPart
+import app.tehrawidg.domain.SceneMoment
 import app.tehrawidg.domain.design.Background
 import app.tehrawidg.domain.design.Contrast
-import app.tehrawidg.domain.design.SceneLight
+import app.tehrawidg.domain.design.Landmark
 import app.tehrawidg.domain.design.Swatch
 import app.tehrawidg.domain.design.TextColor
 import app.tehrawidg.domain.design.WidgetDesign
@@ -39,13 +39,21 @@ class Backdrop(
     val textBottom: Int,
     val headlineRight: Int = 0,
     val headlineBottom: Int = 0,
+    val plate: TextPlate? = null,
 ) {
     enum class Halo { NONE, DARK, LIGHT }
+
+    /** A sheet over a scene for lists, in screen pixels. Null when the whole widget is one colour or picture. */
+    class TextPlate(val left: Int, val top: Int, val right: Int, val bottom: Int, val text: Tone, val halo: Halo)
 }
 
 class BackdropRenderer(private val context: Context, private val scenes: SceneRenderer, private val photos: PhotoStore) {
+    val symbols = SymbolRenderer(context, scenes::sprite)
 
-    fun draw(design: WidgetDesign, widthPx: Int, heightPx: Int, density: Float, light: DayPart, moonAge: Double): Backdrop {
+    /** A drawing of the app itself, for its screens. */
+    fun sprite(name: String): Pixels = scenes.sprite(name)
+
+    fun draw(design: WidgetDesign, widthPx: Int, heightPx: Int, density: Float, scene: Pair<Landmark, SceneMoment>?, sheet: Sheet? = null, isPreview: Boolean = false): Backdrop {
         val cornerDp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null else design.corners.dp ?: SceneRenderer.DEFAULT_CORNER_DP
         fun plain(bitmap: Bitmap?, fill: Tone?, behind: Collection<Int>): Backdrop {
             val (text, halo) = readable(design, bitmap?.shown(behind) ?: behind)
@@ -53,18 +61,16 @@ class BackdropRenderer(private val context: Context, private val scenes: SceneRe
         }
         return when (val background = design.background) {
             is Background.Scene -> {
-                val part = when (background.light) {
-                    SceneLight.REAL -> light
-                    SceneLight.DAWN -> DayPart.DAWN
-                    SceneLight.DAY -> DayPart.DAY
-                    SceneLight.SUNSET -> DayPart.SUNSET
-                    SceneLight.NIGHT -> DayPart.NIGHT
-                }
-                val scene = scenes.render(widthPx, heightPx, density, part, moonAge, cornerDp)
-                val (text, halo) = readable(design, scene.bitmap.shown(scene.behindText))
+                val (landmark, moment) = requireNotNull(scene) { "A scene needs a place and a moment" }
+                val image = scenes.render(widthPx, heightPx, density, landmark, moment, sheet, cornerDp, isPreview)
+                val (text, halo) = readable(design, image.bitmap.shown(image.behindText))
                 Backdrop(
-                    scene.bitmap, null, Tone.Fixed(text), halo,
-                    scene.textRight, scene.textBottom, scene.headlineRight, scene.headlineBottom,
+                    image.bitmap, null, Tone.Fixed(text), halo,
+                    image.textRight, image.textBottom, image.headlineRight, image.headlineBottom,
+                    image.plate?.let {
+                        val (onPlate, plateHalo) = readable(design, image.bitmap.shown(it.colors))
+                        Backdrop.TextPlate(it.left, it.top, it.right, it.bottom, Tone.Fixed(onPlate), plateHalo)
+                    },
                 )
             }
             is Background.Solid -> plain(null, Tone.Fixed(background.color), listOf(background.color))

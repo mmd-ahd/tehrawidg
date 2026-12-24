@@ -16,15 +16,23 @@ import app.tehrawidg.domain.design.Swatch.TILE
 import app.tehrawidg.domain.design.Swatch.TILE_DEEP
 import app.tehrawidg.domain.design.Swatch.TILE_PALE
 
-/** Ready-made designs. Each one works for every kind of widget. */
+/** Ready-made designs. Each one works for every kind of widget, but the scene widget only takes the scenes. */
 enum class Preset(val title: String, private val style: WidgetDesign.() -> WidgetDesign) {
     AZADI("Azadi", { this }),
-    GOLDEN_HOUR("Golden hour", { copy(background = Background.Scene(SceneLight.SUNSET)) }),
-    NIGHT_DRIVE("Night drive", { copy(background = Background.Scene(SceneLight.NIGHT), face = Face.MONO) }),
-    FIRST_LIGHT("First light", { copy(background = Background.Scene(SceneLight.DAWN), face = Face.SERIF) }),
+    NIGHT_DRIVE("Night drive", { copy(background = Background.Scene(SceneLight.NIGHT, SceneView.MILAD), face = Face.MONO) }),
+    FIRST_LIGHT("First light", { copy(background = Background.Scene(SceneLight.DAWN, SceneView.DAMAVAND), face = Face.SERIF) }),
+    GOLDEN_HOUR("Golden hour", { copy(background = Background.Scene(SceneLight.SUNSET, SceneView.VALIASR)) }),
+    BRIDGE_LIGHTS("Bridge lights", { copy(background = Background.Scene(SceneLight.NIGHT, SceneView.TABIAT), face = Face.CONDENSED) }),
     POSTCARD("Postcard", {
-        copy(background = Background.Scene(SceneLight.DAY), face = Face.PIXEL, border = Border.THICK, borderColor = SNOW.color, corners = Corners.R8)
+        copy(
+            background = Background.Scene(SceneLight.DAY, SceneView.GOLESTAN), face = Face.PIXEL,
+            border = Border.THICK, borderColor = SNOW.color, corners = Corners.R8,
+        )
     }),
+    MARKET_DAY("Market day", { copy(background = Background.Scene(view = SceneView.BAZAAR), bold = true) }),
+    TEAHOUSE("Teahouse", { copy(background = Background.Scene(SceneLight.NIGHT, SceneView.DARBAND), face = Face.SERIF, corners = Corners.R24) }),
+    EVERY_DAY("A new place daily", { copy(background = Background.Scene(view = SceneView.ROTATE)) }),
+    IN_THE_MOOD("Weather mood", { copy(background = Background.Scene(view = SceneView.MATCH)) }),
     TURQUOISE("Turquoise tile", {
         copy(background = Background.Solid(TILE_DEEP.color), text = TextColor.Custom(TILE_PALE.color), border = Border.THIN, borderColor = TILE.color)
             .centered()
@@ -53,6 +61,8 @@ enum class Preset(val title: String, private val style: WidgetDesign.() -> Widge
     ;
 
     fun design(kind: WidgetKind): WidgetDesign = WidgetDesign(kind).style()
+
+    fun suits(kind: WidgetKind) = kind != WidgetKind.SCENE || design(kind).background is Background.Scene
 }
 
 private fun WidgetDesign.centered() = copy(align = Align.CENTER, vertical = Vertical.CENTER)

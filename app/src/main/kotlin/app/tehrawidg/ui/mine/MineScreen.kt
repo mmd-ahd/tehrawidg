@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -43,7 +44,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tehrawidg.R
 import app.tehrawidg.data.SavedDesign
-import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.ui.common.EmptyCat
 import app.tehrawidg.ui.common.Note
 import app.tehrawidg.ui.common.ScreenTitle
 import app.tehrawidg.ui.common.SideButton
@@ -117,7 +118,12 @@ fun MineScreen(
             line("title") { ScreenTitle(stringResource(R.string.mine_title), Modifier.padding(top = 24.dp)) }
             line("placed") { Section(stringResource(R.string.mine_placed)) }
             if (state.placed.isEmpty()) {
-                line("placed empty") { Note(stringResource(R.string.mine_placed_empty)) }
+                line("placed empty") {
+                    Column {
+                        EmptyCat(Modifier.padding(vertical = 8.dp))
+                        Note(stringResource(R.string.mine_placed_empty))
+                    }
+                }
                 line("open gallery") { Box { SideButton(stringResource(R.string.open_gallery), onOpenGallery) } }
             }
             items(state.placed, key = { "widget ${it.id}" }) { widget ->
@@ -126,7 +132,7 @@ fun MineScreen(
                 DesignCard(
                     widget.design, state.snapshot,
                     title = stringResource(kind.label),
-                    detail = if (kind == WidgetKind.WEATHER && place != null) place else widget.size?.let { "${it.width.value.toInt()} × ${it.height.value.toInt()} dp" }.orEmpty(),
+                    detail = if (kind.hasPlace && place != null) place else widget.size?.let { "${it.width.value.toInt()} × ${it.height.value.toInt()} dp" }.orEmpty(),
                     onClick = { onEdit(EditorKey(kind, widgetId = widget.id)) },
                 )
             }

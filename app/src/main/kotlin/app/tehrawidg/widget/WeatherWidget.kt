@@ -12,10 +12,11 @@ import app.tehrawidg.inEnglish
 import app.tehrawidg.domain.design.Element
 import app.tehrawidg.domain.design.WidgetDesign
 import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.domain.isSunUp
 import app.tehrawidg.render.BackdropRenderer
+import app.tehrawidg.render.Symbol
 import app.tehrawidg.ui.places.label
 import app.tehrawidg.ui.places.temperature
-import app.tehrawidg.ui.places.time
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -24,13 +25,22 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
     @Composable
     override fun Show(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer) {
         val text = WeatherText.of(LocalContext.current.inEnglish(), snapshot)
-        Frame(renderer, snapshot, design, snapshot.weatherLight, text.description) { area ->
+        Frame(renderer, snapshot, design, snapshot.weatherLight, text.description) { room ->
+            val area = room.area
             when {
-                text.temperature == null -> message(area, text)
-                area.height >= TextArea.COMFORTABLE -> full(area, text, design)
+                text.temperature == null -> area.message(text.place, text.condition)
+                area.height >= TextArea.COMFORTABLE -> full(area, text, design, symbol(snapshot, design, renderer))
                 else -> compact(area, text, design)
             }
         }
+    }
+
+    /** Drawn at the size it is given. Null when the user didn't ask for it, or the service sent no condition. */
+    private fun symbol(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer): ((TextArea, Float) -> RemoteViews)? {
+        if (!design.shows(Element.ICON)) return null
+        val condition = snapshot.forecast?.at(snapshot.now)?.condition ?: return null
+        val symbol = Symbol.of(condition, snapshot.weatherLight.isSunUp(snapshot.now))
+        return { area, size -> area.symbol(renderer.symbols, symbol, size) }
     }
 
     private class Line(val text: String, val bold: Boolean)
@@ -46,23 +56,36 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
     }.filter { it.text.isNotEmpty() }
 
     /** The temperature with up to two lines beside it, and the other lines above and below in the user's order. */
-    private fun full(area: TextArea, text: WeatherText, design: WidgetDesign): RemoteViews {
+    private fun full(area: TextArea, text: WeatherText, design: WidgetDesign, symbol: ((TextArea, Float) -> RemoteViews)?): RemoteViews {
         val shown = design.layout.filter { it.visible }.map { it.element }
         val at = shown.indexOf(Element.TEMPERATURE)
-        if (at < 0) return plain(area, lines(text, shown))
-        val above = lines(text, shown.take(at))
-        val after = lines(text, shown.drop(at + 1))
+        if (at < 0) return plain(area, lines(text, shown), symbol)
         // Beside the temperature is best, unless that makes the lines too small.
-        return (minOf(2, after.size) downTo 0).map { beside -> Arrangement(area, text.temperature!!, above, after.take(beside), after.drop(beside)) }
-            .maxWith(compareBy({ (it.line * 2).roundToInt() }, { it.beside.size }))
-            .build(area)
+        fun best(short: Boolean): Arrangement {
+            val above = lines(text, shown.take(at), short)
+            val after = lines(text, shown.drop(at + 1), short)
+            return (minOf(2, after.size) downTo 0).map { beside -> Arrangement(area, text.temperature!!, above, after.take(beside), after.drop(beside), symbol) }
+                .maxWith(compareBy({ !it.isCut && it.line >= SMALLEST }, { (it.line * 2).roundToInt() }, { it.beside.size }))
+        }
+        val long = best(short = false)
+        return (if (long.line >= SMALLEST) long else best(short = true)).build(area)
     }
 
-    private class Arrangement(area: TextArea, val temperature: String, val above: List<Line>, val beside: List<Line>, val below: List<Line>) {
+    private class Arrangement(
+        area: TextArea,
+        val temperature: String,
+        val above: List<Line>,
+        val beside: List<Line>,
+        val below: List<Line>,
+        val symbol: ((TextArea, Float) -> RemoteViews)?,
+    ) {
         private val top = area.headline.takeIf { above.isEmpty() }
         val room = top?.width?.value ?: area.width
         val big: Float
         val line: Float
+
+        /** A name beside the temperature is shortened. */
+        val isCut: Boolean
 
         init {
             val rows = above.size + below.size
@@ -72,7 +95,8 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
             val tall = if (top != null) top.height.value / TextArea.LINE_HEIGHT * minOf(1f, area.factor)
             else ((area.height - lines) / TextArea.LINE_HEIGHT).coerceIn(share * 0.85f, share * area.factor)
             // Leaves at least a third of the width to the lines beside it.
-            big = area.fit(tall, listOf(temperature), within = if (beside.isEmpty()) room else room * 2 / 3 - GAP)
+            val within = if (beside.isEmpty()) room else room * 2 / 3 - GAP
+            big = minOf(tall, within / (area.widthOf(temperature, 1f) + if (symbol == null) 0f else SYMBOL))
             // Every line is rounded up to whole pixels.
             val left = area.height - big * TextArea.LINE_HEIGHT - (rows + 1) * area.pixel
             val fitted = area.fit(
@@ -80,17 +104,21 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
                 texts = (above + below).map { it.text },
             )
             // A long city name may be shortened. Numbers may not.
+            val rest = room - area.widthOf(temperature, big) - (if (symbol == null) 0f else big * SYMBOL) - GAP - area.edges
             line = area.fit(
                 size = if (beside.isEmpty()) fitted else minOf(fitted, big / beside.size),
                 texts = beside.filterNot { it.bold }.map { it.text },
-                within = room - area.widthOf(temperature, big) - GAP,
+                within = rest,
             )
+            isCut = beside.any { area.widthOf(it.text, line) > rest }
         }
 
         fun build(area: TextArea): RemoteViews {
             fun List<Line>.draw() = map { area.line(it.text, line, it.bold) }
             val number = area.line(temperature, big)
-            val hero = if (beside.isEmpty()) number else area.row(number, area.column(beside.draw(), left = GAP))
+            val picture = symbol?.invoke(area, big * SYMBOL)
+            val hero = if (beside.isEmpty() && picture == null) number
+            else area.row(picture, number, if (beside.isEmpty()) null else area.column(beside.draw(), left = GAP))
             return area.text(above.draw() + hero + below.draw(), room)
         }
     }
@@ -110,17 +138,15 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
         return area.text(listOf(area.row(area.line(text.temperature!!, big), area.column(lines.map { area.line(it.text, line, it.bold) }, left = GAP))))
     }
 
-    private fun plain(area: TextArea, lines: List<Line>): RemoteViews {
-        val size = area.fit(area.lineSize(lines.size), lines.map { it.text })
-        return area.text(lines.map { area.line(it.text, size, it.bold) })
+    private fun plain(area: TextArea, lines: List<Line>, symbol: ((TextArea, Float) -> RemoteViews)? = null): RemoteViews {
+        val picture = if (symbol == null) 0f else area.height * 0.4f
+        val size = area.fit(area.lineSize(lines.size, within = area.height - picture), lines.map { it.text })
+        return area.text(listOf(symbol?.invoke(area, picture)) + lines.map { area.line(it.text, size, it.bold) })
     }
 
-    private fun message(area: TextArea, text: WeatherText) =
-        plain(area, listOf(Line(text.place, bold = true), Line(text.condition, bold = false)))
-
     private companion object {
-        const val GAP = 8f
-        const val SMALLEST = 9f
+        /** Side of the weather symbol as a share of the size of the temperature. */
+        const val SYMBOL = 1f
         val COMPACT_SHARES = listOf(0.5f, 0.4f, 0.3f, 0.24f)
 
         /** How much of the height the temperature takes, by the number of lines above and below it. */
@@ -140,7 +166,7 @@ data class WeatherText(
     val description: String,
 ) {
     companion object {
-        private val DAY = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
+        internal val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
 
         fun of(context: Context, snapshot: WidgetSnapshot): WeatherText {
             val place = snapshot.place
@@ -157,9 +183,7 @@ data class WeatherText(
             val today = snapshot.now.atZone(snapshot.place?.zone ?: snapshot.phoneZone).toLocalDate()
             val day = forecast.days.firstOrNull { it.date == today }
             // A time of day stays true however late the widget is redrawn. "5 min ago" would not.
-            val fetched = forecast.fetchedAt.atZone(snapshot.phoneZone)
-            val clock = time(fetched.toLocalTime(), snapshot.is24Hour)
-            val updated = if (fetched.toLocalDate() == snapshot.today) clock else "${fetched.format(DAY)} $clock"
+            val updated = updated(snapshot, forecast.fetchedAt)
             val age = context.getString(if (reading.isForecast) R.string.widget_forecast_from else R.string.widget_updated, updated)
             val conditionLine = listOfNotNull(condition, feels).joinToString(", ").replaceFirstChar { it.uppercase() }
             return WeatherText(

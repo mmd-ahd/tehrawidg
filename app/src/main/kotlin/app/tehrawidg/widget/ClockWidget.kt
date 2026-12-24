@@ -18,7 +18,8 @@ class ClockWidget : TehraWidget(WidgetKind.CLOCK) {
     @Composable
     override fun Show(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer) {
         // No description for the whole widget: TalkBack then reads the live clock and the dates themselves.
-        Frame(renderer, snapshot, design, snapshot.clockLight, description = null) { area ->
+        Frame(renderer, snapshot, design, snapshot.clockLight, description = null) { room ->
+            val area = room.area
             // Dates are dropped from the end when there is no room.
             val lines = when {
                 area.height >= TextArea.COMFORTABLE -> 2
@@ -33,29 +34,18 @@ class ClockWidget : TehraWidget(WidgetKind.CLOCK) {
             val line = if (words.isEmpty()) 0f
             else area.fit(area.lineSize(lines, within = area.height * 0.45f), words.values.toList())
             val top = area.headline.takeIf { shown.first() == Element.TIME }
-            val room = top?.width?.value ?: area.width
+            val wide = top?.width?.value ?: area.width
             val height = top?.height?.value ?: (area.height - words.size * line * TextArea.LINE_HEIGHT)
-            val clock = area.fitClock(size = height / CLOCK_HEIGHT * minOf(1f, area.factor), within = room)
+            val clock = area.fitClock(size = height / TextArea.CLOCK_HEIGHT * minOf(1f, area.factor), within = wide)
             area.text(
                 parts = shown.map { if (it == Element.TIME) area.clock(clock) else area.line(words.getValue(it), line, bold = it == dates.first()) },
-                room = room,
+                room = wide,
             )
         }
     }
 
-    private fun TextArea.fitClock(size: Float, within: Float): Float {
-        val widest = WIDEST_TIMES.maxOf { widthOf(it, size = 1f, live = true) }
-        return minOf(size, within / widest)
-    }
-
     private companion object {
         const val ONE_DATE_FROM = 50f
-
-        /** Height of the clock as a share of its text size. It has no space above and below for accents. */
-        const val CLOCK_HEIGHT = 1.2f
-
-        /** The launcher uses the digits of the phone's language: Latin, Persian or Arabic. */
-        val WIDEST_TIMES = listOf("00:00", "۰۰:۰۰", "۲۳:۵۶", "٠٠:٠٠", "٢٣:٥٦")
         val GREGORIAN: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
     }
 }

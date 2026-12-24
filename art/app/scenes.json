@@ -1,23 +1,10 @@
 {
  "frame": [160, 80],
+ "horizon": 44,
  "times": {
-  "day": {
-   "sky": [
-    ["sky", 20],
-    ["sky_pale", 80]
-   ],
-   "body": "sun",
-   "swap": {
-
-   }
-  },
+  "day": {"sky": [["sky", 20], ["sky_pale", 80]], "body": "sun", "swap": {}},
   "dawn": {
-   "sky": [
-    ["mist", 29],
-    ["rose", 39],
-    ["haze", 80]
-   ],
-   "body": null,
+   "sky": [["mist", 29], ["rose", 39], ["haze", 80]],
    "swap": {
     "snow": "rose",
     "mist": "haze",
@@ -44,22 +31,11 @@
     "tile_deep": "tile_deep"
    },
    "soft": true,
-   "streaks": [
-    [84, 9, 14, "snow"],
-    [78, 11, 12, "snow"],
-    [132, 17, 20, "rose"],
-    [138, 19, 22, "rose"],
-    [74, 33, 12, "mist"]
-   ]
+   "streaks": [[84, 9, 14, "snow"], [78, 11, 12, "snow"], [132, 17, 20, "rose"], [138, 19, 22, "rose"], [74, 33, 12, "mist"]],
+   "tree": {"taxi": "dust", "amber": "clay", "clay": "brick"}
   },
   "sunset": {
-   "sky": [
-    ["plum", 16],
-    ["anar", 43],
-    ["ember", 47],
-    ["amber", 52],
-    ["taxi", 80]
-   ],
+   "sky": [["plum", 16], ["anar", 43], ["ember", 47], ["amber", 52], ["taxi", 80]],
    "body": "low_sun",
    "swap": {
     "snow": "rose",
@@ -94,13 +70,23 @@
     [70, 22, 14, "ember"],
     [134, 32, 20, "ember"],
     [140, 34, 20, "amber"]
-   ]
+   ],
+   "mountain": {
+    "snow": "plum",
+    "mist": "plum",
+    "haze": "dusk",
+    "slate": "dusk",
+    "dust": "clay",
+    "clay": "brick",
+    "brick": "earth",
+    "earth": "earth",
+    "marble_mid": "plum",
+    "marble_dim": "dusk"
+   },
+   "tree": {"taxi": "amber", "amber": "ember", "clay": "brick"}
   },
   "night": {
-   "sky": [
-    ["ink", 22],
-    ["night", 80]
-   ],
+   "sky": [["ink", 22], ["night", 80]],
    "body": "moon",
    "stars": true,
    "swap": {
@@ -131,21 +117,650 @@
     "marble_mid": "lamp",
     "asphalt": "ink"
    },
-   "soft": true
+   "soft": true,
+   "mountain": {
+    "snow": "slate",
+    "mist": "dusk",
+    "haze": "dusk",
+    "slate": "night",
+    "marble_mid": "dusk",
+    "marble_dim": "night",
+    "dust": "dusk",
+    "clay": "ink",
+    "brick": "ink",
+    "earth": "ink"
+   },
+   "city": {
+    "snow": "slate",
+    "mist": "slate",
+    "marble_lit": "dusk",
+    "marble": "dusk",
+    "dust": "dusk",
+    "clay": "night",
+    "marble_dim": "lamp",
+    "marble_mid": "slate",
+    "asphalt": "ink",
+    "brick": "earth"
+   },
+   "tree": {
+    "taxi": "clay",
+    "amber": "brick",
+    "clay": "earth",
+    "marble_lit": "dust",
+    "marble": "clay",
+    "marble_mid": "brick",
+    "marble_dim": "earth"
+   },
+   "truss": {
+    "snow": "plane_lit",
+    "mist": "plane_lit",
+    "haze": "plane",
+    "slate": "plane_dim",
+    "marble_dim": "plane_dim",
+    "brick": "earth"
+   },
+   "water": {"tile_pale": "tile_deep", "tile": "tile", "snow": "mist", "mist": "haze", "haze": "slate"}
+  },
+  "sunrise": {
+   "from": "sunset",
+   "sky": [["haze", 16], ["rose", 38], ["dust", 46], ["lamp", 80]],
+   "streaks": [[130, 12, 18, "rose"], [136, 14, 24, "rose"], [74, 24, 16, "dust"], [134, 32, 20, "dust"], [140, 34, 20, "lamp"]],
+   "mountain": {
+    "snow": "plum",
+    "mist": "plum",
+    "haze": "dusk",
+    "slate": "dusk",
+    "dust": "clay",
+    "clay": "brick",
+    "brick": "earth",
+    "earth": "earth",
+    "marble_mid": "plum",
+    "marble_dim": "dusk"
+   }
+  },
+  "glow": {
+   "from": "dawn",
+   "sky": [["haze", 24], ["rose", 40], ["dust", 80]],
+   "landmark": {
+    "snow": "rose",
+    "marble_lit": "dust",
+    "marble": "clay",
+    "marble_mid": "brick",
+    "marble_dim": "earth",
+    "tile_pale": "tile",
+    "tile": "tile_deep"
+   },
+   "streaks": [[86, 9, 14, "mist"], [80, 11, 12, "mist"], [132, 17, 20, "rose"], [138, 19, 22, "rose"], [74, 31, 12, "dust"]],
+   "mountain": {"snow": "marble_lit", "mist": "haze", "haze": "slate"}
+  },
+  "overcast": {
+   "from": "day",
+   "sky": [["haze", 18], ["mist", 80]],
+   "soft": true,
+   "body": null,
+   "swap": {"marble_lit": "marble", "plane_lit": "plane", "sky_pale": "mist"},
+   "cloud": {},
+   "drop": "snow",
+   "bank": "snow",
+   "city": {"snow": "marble_lit", "marble_lit": "marble", "marble": "marble_mid", "marble_mid": "marble_dim"}
+  },
+  "gloom": {
+   "from": "dawn",
+   "sky": [["slate", 46], ["haze", 80]],
+   "streaks": [],
+   "landmark": {"snow": "mist", "marble_lit": "marble", "marble": "marble_mid", "marble_mid": "marble_dim", "tile_pale": "tile"},
+   "cloud": {"snow": "haze", "mist": "haze", "haze": "dusk", "slate": "dusk"},
+   "drop": "mist",
+   "bank": "mist"
+  },
+  "dark": {
+   "from": "night",
+   "sky": [["night", 28], ["dusk", 80]],
+   "stars": false,
+   "body": null,
+   "cloud": {"snow": "slate", "mist": "slate", "haze": "dusk", "slate": "dusk"},
+   "drop": "haze",
+   "bank": "slate"
+  },
+  "fog_day": {
+   "from": "overcast",
+   "sky": [["mist", 80]],
+   "background": {
+    "snow": "mist",
+    "mist": "mist",
+    "marble_lit": "mist",
+    "marble": "mist",
+    "dust": "mist",
+    "plane_lit": "mist",
+    "sky_pale": "mist",
+    "tile_pale": "mist",
+    "haze": "haze",
+    "slate": "haze",
+    "dusk": "haze",
+    "marble_mid": "haze",
+    "marble_dim": "haze",
+    "clay": "haze",
+    "brick": "haze",
+    "earth": "haze",
+    "plane": "haze",
+    "plane_dim": "haze",
+    "asphalt": "haze",
+    "tile": "haze",
+    "plum": "haze",
+    "ember": "haze",
+    "amber": "haze"
+   },
+   "bank": "snow",
+   "mountain": {
+    "snow": "mist",
+    "mist": "mist",
+    "marble_lit": "mist",
+    "marble": "mist",
+    "dust": "mist",
+    "plane_lit": "mist",
+    "sky_pale": "mist",
+    "tile_pale": "mist",
+    "haze": "haze",
+    "slate": "haze",
+    "dusk": "haze",
+    "marble_mid": "haze",
+    "marble_dim": "haze",
+    "clay": "haze",
+    "brick": "haze",
+    "earth": "haze",
+    "plane": "haze",
+    "plane_dim": "haze",
+    "asphalt": "haze",
+    "tile": "haze",
+    "plum": "haze",
+    "ember": "haze",
+    "amber": "haze"
+   },
+   "city": {
+    "snow": "mist",
+    "marble_lit": "mist",
+    "marble": "haze",
+    "marble_mid": "haze",
+    "marble_dim": "slate",
+    "dust": "mist",
+    "clay": "haze",
+    "brick": "slate",
+    "plane": "slate",
+    "plane_lit": "haze",
+    "plane_dim": "slate"
+   }
+  },
+  "fog_low": {
+   "from": "gloom",
+   "sky": [["haze", 80]],
+   "background": {
+    "snow": "haze",
+    "mist": "haze",
+    "marble_lit": "haze",
+    "marble": "haze",
+    "dust": "haze",
+    "plane_lit": "haze",
+    "sky_pale": "haze",
+    "tile_pale": "haze",
+    "haze": "slate",
+    "slate": "slate",
+    "dusk": "slate",
+    "marble_mid": "slate",
+    "marble_dim": "slate",
+    "clay": "slate",
+    "brick": "slate",
+    "earth": "slate",
+    "plane": "slate",
+    "plane_dim": "slate",
+    "asphalt": "slate",
+    "tile": "slate",
+    "plum": "slate",
+    "ember": "slate",
+    "amber": "slate"
+   },
+   "bank": "mist",
+   "mountain": {
+    "snow": "haze",
+    "mist": "haze",
+    "marble_lit": "haze",
+    "marble": "haze",
+    "dust": "haze",
+    "plane_lit": "haze",
+    "sky_pale": "haze",
+    "tile_pale": "haze",
+    "haze": "slate",
+    "slate": "slate",
+    "dusk": "slate",
+    "marble_mid": "slate",
+    "marble_dim": "slate",
+    "clay": "slate",
+    "brick": "slate",
+    "earth": "slate",
+    "plane": "slate",
+    "plane_dim": "slate",
+    "asphalt": "slate",
+    "tile": "slate",
+    "plum": "slate",
+    "ember": "slate",
+    "amber": "slate"
+   },
+   "city": {
+    "snow": "mist",
+    "marble_lit": "mist",
+    "marble": "haze",
+    "marble_mid": "haze",
+    "marble_dim": "slate",
+    "dust": "mist",
+    "clay": "haze",
+    "brick": "slate",
+    "plane": "slate",
+    "plane_lit": "haze",
+    "plane_dim": "slate"
+   }
+  },
+  "fog_dark": {
+   "from": "dark",
+   "sky": [["dusk", 80]],
+   "background": {
+    "snow": "slate",
+    "mist": "slate",
+    "marble_lit": "slate",
+    "marble": "slate",
+    "dust": "slate",
+    "plane_lit": "slate",
+    "sky_pale": "slate",
+    "tile_pale": "slate",
+    "haze": "slate",
+    "slate": "slate",
+    "dusk": "slate",
+    "marble_mid": "lamp",
+    "marble_dim": "lamp",
+    "clay": "slate",
+    "brick": "slate",
+    "earth": "slate",
+    "plane": "slate",
+    "plane_dim": "slate",
+    "asphalt": "slate",
+    "tile": "slate",
+    "plum": "slate",
+    "ember": "slate",
+    "amber": "slate"
+   },
+   "bank": "slate",
+   "mountain": {
+    "snow": "slate",
+    "mist": "slate",
+    "marble_lit": "slate",
+    "marble": "slate",
+    "dust": "slate",
+    "plane_lit": "slate",
+    "sky_pale": "slate",
+    "tile_pale": "slate",
+    "haze": "slate",
+    "slate": "slate",
+    "dusk": "slate",
+    "marble_mid": "lamp",
+    "marble_dim": "lamp",
+    "clay": "slate",
+    "brick": "slate",
+    "earth": "slate",
+    "plane": "slate",
+    "plane_dim": "slate",
+    "asphalt": "slate",
+    "tile": "slate",
+    "plum": "slate",
+    "ember": "slate",
+    "amber": "slate"
+   }
+  },
+  "dust_day": {
+   "from": "day",
+   "sky": [["marble", 18], ["dust", 80]],
+   "soft": true,
+   "body": null,
+   "background": {
+    "snow": "dust",
+    "mist": "dust",
+    "marble_lit": "dust",
+    "marble": "dust",
+    "dust": "dust",
+    "plane_lit": "dust",
+    "sky_pale": "dust",
+    "tile_pale": "dust",
+    "haze": "clay",
+    "slate": "clay",
+    "dusk": "clay",
+    "marble_mid": "clay",
+    "marble_dim": "clay",
+    "clay": "clay",
+    "brick": "clay",
+    "earth": "clay",
+    "plane": "clay",
+    "plane_dim": "clay",
+    "asphalt": "clay",
+    "tile": "clay",
+    "plum": "clay",
+    "ember": "clay",
+    "amber": "clay"
+   },
+   "bank": "dust",
+   "drop": "clay",
+   "mountain": {
+    "snow": "dust",
+    "mist": "dust",
+    "marble_lit": "dust",
+    "marble": "dust",
+    "dust": "dust",
+    "plane_lit": "dust",
+    "sky_pale": "dust",
+    "tile_pale": "dust",
+    "haze": "clay",
+    "slate": "clay",
+    "dusk": "clay",
+    "marble_mid": "clay",
+    "marble_dim": "clay",
+    "clay": "clay",
+    "brick": "clay",
+    "earth": "clay",
+    "plane": "clay",
+    "plane_dim": "clay",
+    "asphalt": "clay",
+    "tile": "clay",
+    "plum": "clay",
+    "ember": "clay",
+    "amber": "clay"
+   },
+   "city": {
+    "snow": "marble_lit",
+    "marble_lit": "marble",
+    "marble": "marble_mid",
+    "marble_mid": "marble_dim",
+    "haze": "marble_mid",
+    "slate": "marble_dim",
+    "mist": "marble"
+   }
+  },
+  "dust_low": {
+   "from": "dawn",
+   "sky": [["clay", 26], ["dust", 80]],
+   "streaks": [],
+   "background": {
+    "snow": "clay",
+    "mist": "clay",
+    "marble_lit": "clay",
+    "marble": "clay",
+    "dust": "clay",
+    "plane_lit": "clay",
+    "sky_pale": "clay",
+    "tile_pale": "clay",
+    "haze": "brick",
+    "slate": "brick",
+    "dusk": "brick",
+    "marble_mid": "brick",
+    "marble_dim": "brick",
+    "clay": "brick",
+    "brick": "brick",
+    "earth": "brick",
+    "plane": "brick",
+    "plane_dim": "brick",
+    "asphalt": "brick",
+    "tile": "brick",
+    "plum": "brick",
+    "ember": "brick",
+    "amber": "brick"
+   },
+   "bank": "dust",
+   "drop": "brick",
+   "mountain": {
+    "snow": "clay",
+    "mist": "clay",
+    "marble_lit": "clay",
+    "marble": "clay",
+    "dust": "clay",
+    "plane_lit": "clay",
+    "sky_pale": "clay",
+    "tile_pale": "clay",
+    "haze": "brick",
+    "slate": "brick",
+    "dusk": "brick",
+    "marble_mid": "brick",
+    "marble_dim": "brick",
+    "clay": "brick",
+    "brick": "brick",
+    "earth": "brick",
+    "plane": "brick",
+    "plane_dim": "brick",
+    "asphalt": "brick",
+    "tile": "brick",
+    "plum": "brick",
+    "ember": "brick",
+    "amber": "brick"
+   },
+   "city": {
+    "snow": "marble_lit",
+    "marble_lit": "marble",
+    "marble": "marble_mid",
+    "marble_mid": "marble_dim",
+    "haze": "marble_mid",
+    "slate": "marble_dim",
+    "mist": "marble"
+   }
+  },
+  "dust_dark": {"from": "night", "sky": [["earth", 80]], "stars": false, "body": null, "bank": "brick", "drop": "brick"},
+  "smog_day": {
+   "from": "day",
+   "sky": [["haze", 14], ["marble", 30], ["marble_mid", 80]],
+   "soft": true,
+   "body": null,
+   "background": {
+    "snow": "marble",
+    "mist": "marble",
+    "marble_lit": "marble",
+    "marble": "marble",
+    "dust": "marble",
+    "plane_lit": "marble",
+    "sky_pale": "marble",
+    "tile_pale": "marble",
+    "haze": "marble_mid",
+    "slate": "marble_mid",
+    "dusk": "marble_mid",
+    "marble_mid": "marble_mid",
+    "marble_dim": "marble_mid",
+    "clay": "marble_mid",
+    "brick": "marble_mid",
+    "earth": "marble_mid",
+    "plane": "marble_mid",
+    "plane_dim": "marble_mid",
+    "asphalt": "marble_mid",
+    "tile": "marble_mid",
+    "plum": "marble_mid",
+    "ember": "marble_mid",
+    "amber": "marble_mid"
+   },
+   "bank": "marble_mid",
+   "mountain": {
+    "snow": "marble",
+    "mist": "marble",
+    "marble_lit": "marble",
+    "marble": "marble",
+    "dust": "marble",
+    "plane_lit": "marble",
+    "sky_pale": "marble",
+    "tile_pale": "marble",
+    "haze": "marble_mid",
+    "slate": "marble_mid",
+    "dusk": "marble_mid",
+    "marble_mid": "marble_mid",
+    "marble_dim": "marble_mid",
+    "clay": "marble_mid",
+    "brick": "marble_mid",
+    "earth": "marble_mid",
+    "plane": "marble_mid",
+    "plane_dim": "marble_mid",
+    "asphalt": "marble_mid",
+    "tile": "marble_mid",
+    "plum": "marble_mid",
+    "ember": "marble_mid",
+    "amber": "marble_mid"
+   },
+   "city": {
+    "snow": "marble_lit",
+    "marble_lit": "marble",
+    "marble": "marble_mid",
+    "marble_mid": "marble_dim",
+    "haze": "marble_mid",
+    "slate": "marble_dim",
+    "mist": "marble"
+   }
+  },
+  "smog_low": {
+   "from": "dawn",
+   "sky": [["marble_mid", 28], ["clay", 80]],
+   "streaks": [],
+   "background": {
+    "snow": "marble_mid",
+    "mist": "marble_mid",
+    "marble_lit": "marble_mid",
+    "marble": "marble_mid",
+    "dust": "marble_mid",
+    "plane_lit": "marble_mid",
+    "sky_pale": "marble_mid",
+    "tile_pale": "marble_mid",
+    "haze": "brick",
+    "slate": "brick",
+    "dusk": "brick",
+    "marble_mid": "brick",
+    "marble_dim": "brick",
+    "clay": "brick",
+    "brick": "brick",
+    "earth": "brick",
+    "plane": "brick",
+    "plane_dim": "brick",
+    "asphalt": "brick",
+    "tile": "brick",
+    "plum": "brick",
+    "ember": "brick",
+    "amber": "brick"
+   },
+   "bank": "clay",
+   "mountain": {
+    "snow": "marble_mid",
+    "mist": "marble_mid",
+    "marble_lit": "marble_mid",
+    "marble": "marble_mid",
+    "dust": "marble_mid",
+    "plane_lit": "marble_mid",
+    "sky_pale": "marble_mid",
+    "tile_pale": "marble_mid",
+    "haze": "brick",
+    "slate": "brick",
+    "dusk": "brick",
+    "marble_mid": "brick",
+    "marble_dim": "brick",
+    "clay": "brick",
+    "brick": "brick",
+    "earth": "brick",
+    "plane": "brick",
+    "plane_dim": "brick",
+    "asphalt": "brick",
+    "tile": "brick",
+    "plum": "brick",
+    "ember": "brick",
+    "amber": "brick"
+   },
+   "city": {
+    "snow": "marble_lit",
+    "marble_lit": "marble",
+    "marble": "marble_mid",
+    "marble_mid": "marble_dim",
+    "haze": "marble_mid",
+    "slate": "marble_dim",
+    "mist": "marble"
+   }
+  },
+  "smog_dark": {"from": "night", "sky": [["night", 24], ["asphalt", 80]], "stars": false, "body": null, "bank": "marble_dim"}
+ },
+ "weather": {
+  "fair": {"clouds": [["cloud_big", 140, 24], ["cloud_small", 88, 9], ["cloud_small_b", 30, 42]]},
+  "cloudy": {
+   "lights": ["overcast", "gloom", "dark"],
+   "clouds": [
+    ["cloud_long", 20, 30],
+    ["cloud_big", 128, 16],
+    ["cloud_small", 84, 30],
+    ["cloud_long", 76, 8],
+    ["cloud_small", 152, 34]
+   ]
+  },
+  "rain": {
+   "lights": ["overcast", "gloom", "dark"],
+   "clouds": [
+    ["cloud_long", 20, 30],
+    ["cloud_big", 128, 16],
+    ["cloud_small", 84, 30],
+    ["cloud_long", 76, 8],
+    ["cloud_small", 152, 34]
+   ],
+   "rain": 80,
+   "wet": true
+  },
+  "snow": {
+   "lights": ["overcast", "gloom", "dark"],
+   "clouds": [
+    ["cloud_long", 20, 30],
+    ["cloud_big", 128, 16],
+    ["cloud_small", 84, 30],
+    ["cloud_long", 76, 8],
+    ["cloud_small", 152, 34]
+   ],
+   "specks": 130,
+   "double": 3,
+   "wet": true,
+   "cover": true,
+   "swap": {"foreground": {"plane_lit": "snow", "plane": "mist"}, "background": {"plane_lit": "snow", "plane": "mist"}}
+  },
+  "storm": {
+   "lights": ["gloom", "gloom", "dark"],
+   "clouds": [
+    ["bolt", 140, 32],
+    ["cloud_long", 20, 30],
+    ["cloud_big", 128, 16],
+    ["cloud_small", 84, 30],
+    ["cloud_long", 76, 8],
+    ["cloud_small", 152, 34]
+   ],
+   "rain": 110,
+   "wet": true
+  },
+  "fog": {"lights": ["fog_day", "fog_low", "fog_dark"], "veil": [40, 62, 13], "banks": 26},
+  "dust": {"lights": ["dust_day", "dust_low", "dust_dark"], "veil": [40, 62, 9], "specks": 70, "double": 1},
+  "smog": {"lights": ["smog_day", "smog_low", "smog_dark"], "veil": [40, 62, 11]}
+ },
+ "seasons": {
+  "spring": {"peak": {}},
+  "summer": {"peak": {"snow": "marble_mid", "mist": "marble_dim"}},
+  "autumn": {
+   "peak": {"snow": "marble_mid", "mist": "marble_dim"},
+   "leaves": {"plane_lit": "taxi", "plane": "amber", "plane_dim": "clay"},
+   "woods": {"plane_lit": "taxi", "plane": "amber", "plane_dim": "clay"}
+  },
+  "winter": {
+   "lawn": {"plane_lit": "dust", "plane": "plane"},
+   "woods": {"plane_lit": "marble_mid", "plane": "marble_dim", "plane_dim": "earth"}
   }
  },
+ "holidays": {"nowruz": [["nowruz", 94, 56]], "yalda": [["yalda", 94, 56]]},
  "scenes": {
   "azadi": {
    "site": "art/sites/azadi.md",
-   "body": {
-    "day": [82, 13],
-    "night": [82, 13],
-    "sunset": [62, 47]
-   },
+   "body": {"day": [82, 13], "night": [82, 13], "sunset": [62, 47]},
    "layers": [
     ["azadi_horizon", 112, 44, "background"],
     ["azadi", 112, -4, "landmark"],
     ["azadi_square", 112, 59, "foreground"],
+    ["pigeon", 66, 61, "foreground", "bare", "dry"],
+    ["pigeon_peck", 55, 62, "foreground", "bare", "dry"],
+    ["pigeon_fly", 60, 46, "foreground", "bare", "dry"],
     ["taxi", 30, 66, "foreground", "flip"]
    ],
    "headline": [152, 13],
@@ -159,38 +774,238 @@
      [153, 51, 2, "lamp"],
      [150, 53, 3, "lamp"]
     ],
-    "dawn": [
-     [43, 72, 1, "snow"]
-    ]
+    "dawn": [[43, 72, 1, "snow"]]
    }
   },
-  "azadi_square": {
-   "site": "art/sites/azadi.md",
+  "azadi_small": {
+   "from": "azadi",
    "width": 80,
-   "body": {
-    "day": [108, 12],
-    "night": [108, 12],
-    "sunset": [50, 47]
-   },
+   "body": {"day": [108, 12], "night": [108, 12], "sunset": [50, 47]},
    "layers": [
     ["azadi_horizon", 86, 44, "background"],
     ["azadi_s", 86, 20, "landmark"],
     ["azadi_square", 86, 59, "foreground"],
+    ["pigeon_peck", 101, 63, "foreground", "bare", "dry"],
+    ["pigeon", 112, 62, "foreground", "bare", "dry"],
     ["taxi", 60, 66, "foreground", "flip"]
    ],
    "headline": [116, 12],
    "calm": [44, 4, 96, 20],
+   "lights": {"night": [[73, 72, 1, "snow"], [74, 73, 6, "lamp"], [74, 74, 11, "dust"]], "dawn": [[73, 72, 1, "snow"]]}
+  },
+  "milad": {
+   "site": "art/sites/milad.md",
+   "body": {},
+   "light": {"sunset": "glow"},
+   "layers": [
+    ["alborz_milad", 112, 43, "mountain", "peak"],
+    ["milad_city", 120, 53, "city"],
+    ["milad", 112, 1, "landmark"],
+    ["milad_road", 112, 63, "foreground", "lawn"],
+    ["taxi", 28, 65, "foreground", "flip"]
+   ],
+   "headline": [100, 13],
+   "calm": [4, 4, 92, 38],
+   "lights": {"night": [[111, 1, 1, "ember"], [111, 9, 1, "ember"], [41, 71, 1, "snow"], [42, 72, 6, "lamp"]]}
+  },
+  "milad_small": {
+   "from": "milad",
+   "width": 80,
+   "layers": [
+    ["alborz_milad", 106, 43, "mountain", "peak"],
+    ["milad_city", 114, 53, "city"],
+    ["milad", 106, 1, "landmark"],
+    ["milad_road", 106, 63, "foreground", "lawn"],
+    ["taxi", 62, 65, "foreground", "flip"]
+   ],
+   "headline": [96, 13],
+   "calm": [44, 4, 94, 38],
+   "lights": {"night": [[105, 1, 1, "ember"], [105, 9, 1, "ember"], [75, 71, 1, "snow"], [76, 72, 6, "lamp"]]}
+  },
+  "tabiat": {
+   "site": "art/sites/tabiat.md",
+   "body": {},
+   "light": {"sunset": "glow"},
+   "layers": [
+    ["alborz_tabiat", 80, 40, "mountain", "peak"],
+    ["tabiat_bridge", 80, 36, "truss", "bare"],
+    ["tabiat_road", 80, 34, "foreground", "bare"],
+    ["tabiat_pines", 80, 34, "foreground"],
+    ["tabiat_woods", 80, 34, "foreground", "woods"]
+   ],
+   "headline": [152, 13],
+   "calm": [4, 4, 150, 34],
    "lights": {
     "night": [
-     [73, 72, 1, "snow"],
-     [74, 73, 6, "lamp"],
-     [74, 74, 11, "dust"]
-    ],
-    "dawn": [
-     [73, 72, 1, "snow"]
+     [99, 77, 2, "ember"],
+     [104, 77, 2, "ember"],
+     [54, 77, 2, "snow"],
+     [60, 77, 2, "snow"],
+     [67, 72, 1, "snow"],
+     [71, 72, 1, "snow"],
+     [91, 73, 1, "ember"],
+     [95, 73, 1, "ember"]
     ]
    }
+  },
+  "tabiat_small": {"from": "tabiat", "width": 80},
+  "damavand": {
+   "site": "art/sites/damavand.md",
+   "body": {"dawn": [118, 30], "night": [134, 14]},
+   "light": {"dawn": "sunrise", "sunset": "glow"},
+   "horizon": 38,
+   "most_left": 0,
+   "layers": [["damavand", 96, 22, "mountain"], ["damavand_ridge", 96, 8, "mountain"], ["damavand_city", 84, 46, "city"]],
+   "headline": [152, 13],
+   "calm": [4, 4, 62, 30],
+   "lights": {}
+  },
+  "damavand_small": {
+   "from": "damavand",
+   "width": 80,
+   "body": {"dawn": [108, 30], "night": [108, 14]},
+   "calm": [44, 4, 98, 19],
+   "layers": [["damavand", 86, 22, "mountain"], ["damavand_ridge", 86, 8, "mountain"], ["damavand_city", 74, 46, "city"]]
+  },
+  "valiasr": {
+   "site": "art/sites/valiasr.md",
+   "light": {},
+   "headline": [152, 13],
+   "calm": [4, 4, 62, 38],
+   "lights": {"night": [[39, 72, 1, "snow"], [40, 73, 6, "lamp"], [40, 74, 11, "dust"], [156, 75, 1, "snow"]]},
+   "body": {"sunset": [71, 34], "night": [71, 13]},
+   "layers": [
+    ["valiasr_shops", 80, 23, "city"],
+    ["valiasr_road", 80, 65, "foreground", "bare"],
+    ["valiasr_trees", 80, 6, "tree", "leaves", "not:winter"],
+    ["valiasr_trees_bare", 80, 6, "tree", "only:winter"],
+    ["cooler", 41, 38, "city"],
+    ["cooler", 13, 38, "city"],
+    ["cat", 66, 57, "foreground", "bare", "dry"],
+    ["taxi", 26, 66, "foreground", "flip"],
+    ["brt_bus", 128, 66, "city"]
+   ]
+  },
+  "valiasr_small": {
+   "from": "valiasr",
+   "width": 80,
+   "calm": [44, 4, 80, 20],
+   "lights": {"night": [[71, 72, 1, "snow"], [72, 73, 6, "lamp"], [72, 74, 11, "dust"]]},
+   "body": {"sunset": [87, 34], "night": [87, 13]},
+   "layers": [
+    ["valiasr_shops", 96, 23, "city"],
+    ["valiasr_road", 96, 65, "foreground", "bare"],
+    ["valiasr_trees", 96, 6, "tree", "leaves", "not:winter"],
+    ["valiasr_trees_bare", 96, 6, "tree", "only:winter"],
+    ["taxi", 58, 66, "foreground", "flip"],
+    ["cat", 82, 57, "foreground", "bare", "dry"]
+   ]
+  },
+  "bazaar": {
+   "site": "art/sites/bazaar.md",
+   "light": {"sunset": "glow"},
+   "headline": [152, 13],
+   "calm": [4, 4, 66, 34],
+   "lights": {},
+   "body": {"day": [80, 13], "night": [80, 13]},
+   "layers": [
+    ["bazaar_wings", 80, 38, "city"],
+    ["bazaar_gate", 116, 28, "landmark"],
+    ["bazaar_lamps", 80, 36, "foreground", "bare"],
+    ["bazaar_trees", 80, 36, "tree", "leaves", "not:winter"],
+    ["bazaar_trees_bare", 80, 36, "tree", "only:winter"],
+    ["bazaar_street", 80, 59, "foreground", "bare"],
+    ["cat_walk", 70, 68, "foreground", "bare", "dry"],
+    ["pigeon", 142, 70, "foreground", "bare", "dry"],
+    ["pigeon_peck", 128, 72, "foreground", "bare", "dry"],
+    ["pigeon", 8, 71, "foreground", "bare", "dry", "flip"]
+   ]
+  },
+  "bazaar_small": {
+   "from": "bazaar",
+   "width": 80,
+   "calm": [44, 4, 96, 20],
+   "body": {"day": [109, 12], "night": [109, 12]},
+   "layers": [
+    ["bazaar_wings", 56, 38, "city"],
+    ["bazaar_gate", 92, 28, "landmark"],
+    ["bazaar_lamps", 56, 36, "foreground", "bare"],
+    ["bazaar_trees", 56, 36, "tree", "leaves", "not:winter"],
+    ["bazaar_trees_bare", 56, 36, "tree", "only:winter"],
+    ["bazaar_street", 56, 59, "foreground", "bare"],
+    ["cat_walk", 56, 69, "foreground", "bare", "dry"],
+    ["pigeon", 106, 70, "foreground", "bare", "dry"],
+    ["pigeon_peck", 96, 72, "foreground", "bare", "dry"]
+   ]
+  },
+  "golestan": {
+   "site": "art/sites/golestan.md",
+   "light": {"dawn": "sunrise", "sunset": "glow"},
+   "headline": [152, 13],
+   "calm": [4, 4, 62, 34],
+   "lights": {},
+   "body": {"dawn": [76, 33], "night": [73, 12]},
+   "layers": [
+    ["golestan_wings", 116, 40, "landmark"],
+    ["golestan_shams", 116, 3, "landmark"],
+    ["golestan_pines", 116, 17, "tree"],
+    ["golestan_planes", 116, 17, "tree", "woods"],
+    ["golestan_garden", 116, 62, "foreground", "bare"],
+    ["golestan_pool", 116, 62, "water", "bare"],
+    ["golestan_fountains", 116, 60, "water", "bare", "not:winter"],
+    ["pigeon_peck", 40, 63, "foreground", "bare", "dry"],
+    ["pigeon", 54, 62, "foreground", "bare", "dry"]
+   ]
+  },
+  "golestan_small": {
+   "from": "golestan",
+   "width": 80,
+   "calm": [44, 4, 98, 19],
+   "body": {"dawn": [56, 34], "night": [110, 12]},
+   "layers": [
+    ["golestan_wings", 84, 40, "landmark"],
+    ["golestan_shams_s", 84, 23, "landmark"],
+    ["golestan_garden", 84, 62, "foreground", "bare"],
+    ["golestan_pool", 84, 62, "water", "bare"],
+    ["golestan_fountains", 84, 60, "water", "bare", "not:winter"]
+   ]
+  },
+  "darband": {
+   "site": "art/sites/darband.md",
+   "light": {"sunset": "glow"},
+   "body": {},
+   "most_left": 0,
+   "headline": [100, 13],
+   "calm": [4, 4, 66, 34],
+   "lights": {},
+   "layers": [
+    ["darband_tochal", 80, 6, "mountain", "peak"],
+    ["darband_slopes", 80, 6, "mountain"],
+    ["darband_trees", 80, 24, "tree", "woods"],
+    ["darband_teahouse", 120, 24, "landmark"],
+    ["darband_bank", 80, 50, "foreground"],
+    ["darband_lights", 80, 40, "foreground", "bare"],
+    ["darband_stream", 80, 64, "water", "bare"],
+    ["darband_boulders", 80, 64, "foreground"],
+    ["tea", 22, 56, "foreground", "bare"],
+    ["cat", 82, 53, "foreground", "bare", "dry"]
+   ]
+  },
+  "darband_small": {
+   "from": "darband",
+   "width": 80,
+   "calm": [44, 4, 96, 20],
+   "layers": [
+    ["darband_tochal", 94, 6, "mountain", "peak"],
+    ["darband_slopes", 94, 6, "mountain"],
+    ["darband_trees", 94, 24, "tree", "woods"],
+    ["darband_teahouse", 90, 24, "landmark"],
+    ["darband_bank", 80, 50, "foreground"],
+    ["darband_lights", 62, 40, "foreground", "bare"],
+    ["darband_stream", 80, 64, "water", "bare"],
+    ["darband_boulders", 80, 64, "foreground"],
+    ["cat", 48, 53, "foreground", "bare", "dry"]
+   ]
   }
- },
- "horizon": 44
+ }
 }

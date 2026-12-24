@@ -110,7 +110,7 @@ A failed refresh keeps the last forecast and marks its age. An update never clea
 
 The view is from the ring road about 300 m east of the tower, looking west, because the big arch faces east and west. The Alborz is to the north, so no mountains appear in this scene. Behind the tower are the white-domed mosque, low roofs, trees and apartments; in front are the lawns, stone walk, pools and ring road. Sources and bearings are in `art/sites/azadi.md`.
 
-Dawn, sunset and night are palette swaps with their own sky, lights and sun or moon. The text area stays free of cloud streaks, stars and the moon, so no outline or scrim is needed. The moon shows the right phase, but not yet whether it is really up at that hour.
+Dawn, sunset and night are palette swaps with their own sky, lights and sun or moon. The text area stays free of cloud streaks, stars and the moon, so no outline or scrim is needed. The moon shows the right phase, and only when it is up.
 
 - Landmarks need two drawings, one for 160x80 and one for 80x80. Cropping the wide scene left only 13 rows of sky for text on a small widget; the smaller landmark leaves 24.
 - The taxi was generated, but at 28 px its windows and wheels collapsed. I redrew them by hand over the generated outline (`art/touchup/taxi.py`). Expect the same for cats, pigeons and tea glasses.
@@ -135,8 +135,24 @@ Choices made in Phase 4:
 - The age of the weather and the time of a clock can be moved but not hidden. The brief asks for both "always show data age" and "show or hide"; reliability wins.
 - Over a scene, text stays in the open sky at the top. Alignment and position apply to the other backgrounds.
 - The live clock can't use the pixel font. Everything else on the widget can.
-- Rotating scenes, scenes that match the weather, and icon styles come in Phase 5, with the scenes and icons they need.
 - Wallpaper colours need Android 12. Before Android 12 the launcher opens the editor when a widget is added.
+
+### Learned in Phase 5
+
+- Headings and tables need several plans for narrow widgets: a smaller value, lines below instead of beside, fewer columns. `WidgetRoomTest` tries every design, size and font size and lists all lines that are cut or too small.
+- Persian and Arabic digits come from another font with much taller lines. `fallbackLineSpacing="false"` keeps a live clock from pushing the next line out of the widget.
+- The launcher's "add widget" dialog gives a preview more room than it was drawn for, which moved text off its plate.
+- Date lines on a clock face sit outside the hour hand's reach. The minute hand still crosses each for a few minutes an hour.
+- Glance remembers which home screen widgets belong to which class by the class name. R8 renamed the widget classes in every build and merged two of them, so after an app update World clocks turned into analog clocks. `proguard-rules.pro` keeps the names. Test every release as an update over the last one, not only as a fresh install.
+- A drawing script must not read its own output. `damavand.py` did, and changed the colours on each run.
+
+Choices made in Phase 5:
+
+- The image service stopped working from this location on 24 December 2026. The rest of the art was drawn by hand in code from the site briefs (`art/touchup/README.md` lists it). It can be replaced when the service is back.
+- Milad, Tabiat and Darband look north, where the sun and moon never stand, so those scenes have neither.
+- Damavand's heights are drawn 1.5 times as tall as they are wide, as a long lens seems to show them.
+- The bazaar and Golestan Palace are drawn as they stood before the damage of March 2026.
+- Very wide widgets continue the scenery as a mirror image.
 
 ## 5. Design tokens
 

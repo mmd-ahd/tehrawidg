@@ -63,7 +63,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tehrawidg.R
 import app.tehrawidg.domain.design.DesignFile
-import app.tehrawidg.domain.design.WidgetKind
 import app.tehrawidg.ui.common.Choice
 import app.tehrawidg.ui.common.MainButton
 import app.tehrawidg.ui.common.Note
@@ -198,7 +197,7 @@ private fun Header(draft: Draft, onBack: () -> Unit, onUndo: () -> Unit, onRedo:
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
         Text(
-            stringResource(if (draft.design.kind == WidgetKind.WEATHER) R.string.editor_weather else R.string.editor_clock),
+            stringResource(draft.design.kind.label),
             Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )

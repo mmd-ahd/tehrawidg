@@ -29,7 +29,7 @@ class DesignTest {
         hours = Hours.H24,
         tap = TapAction.OtherApp("org.example.calendar"),
     )
-    private val all = Preset.entries.flatMap { preset -> WidgetKind.entries.map(preset::design) }
+    private val all = Preset.entries.flatMap { preset -> WidgetKind.entries.filter(preset::suits).map(preset::design) }
 
     @Test
     fun `a design survives being stored`() {
@@ -49,7 +49,7 @@ class DesignTest {
         val expected = WidgetDesign(
             WidgetKind.CLOCK, Background.Scene(SceneLight.NIGHT), TextColor.Custom(-5715), Face.PIXEL, TextSize.LARGE, true,
             listOf(Slot(Element.JALALI), Slot(Element.TIME), Slot(Element.GREGORIAN, false)), Align.CENTER, Vertical.BOTTOM, 16,
-            Corners.R24, Border.THIN, -590027, true, 80, UnitChoice.CELSIUS, Hours.H24, null, TapAction.Refresh,
+            Corners.R24, Border.THIN, -590027, true, 80, UnitChoice.CELSIUS, Hours.H24, tap = TapAction.Refresh,
         )
         assertEquals(expected, import.design)
     }
@@ -78,7 +78,7 @@ class DesignTest {
     @Test
     fun `other files are refused, newer ones by name`() {
         val good = DesignFile.export("Mine", everything)
-        assertEquals(DesignFile.Import.Newer, DesignFile.import(good.replace("\"tehrawidg\": 1", "\"tehrawidg\": 2")) { true })
+        assertEquals(DesignFile.Import.Newer, DesignFile.import(good.replace("\"tehrawidg\": 2", "\"tehrawidg\": 3")) { true })
         val others = listOf("", "hello", "[]", "{}", "null", "{\"tehrawidg\":\"x\"}", "{\"tehrawidg\":1}", good.dropLast(20), good.replace("clock", "toaster"))
         for (other in others) assertEquals(other, DesignFile.Import.NotADesign, DesignFile.import(other) { true })
     }
@@ -100,8 +100,34 @@ class DesignTest {
     fun `the age of the weather and the time can't be hidden`() {
         for (kind in WidgetKind.entries) {
             val hidden = WidgetDesign(kind).let { d -> d.copy(layout = d.layout.map { it.copy(visible = false) }) }.repaired()
-            assertEquals(listOf(if (kind == WidgetKind.CLOCK) Element.TIME else Element.AGE), hidden.layout.filter { it.visible }.map { it.element })
+            val left = hidden.layout.filter { it.visible }.map { it.element }
+            when (kind) {
+                WidgetKind.WEATHER, WidgetKind.HOURLY, WidgetKind.DAILY -> assertEquals(listOf(Element.AGE), left)
+                WidgetKind.AIR -> assertEquals(listOf(Element.AQI, Element.AGE), left)
+                WidgetKind.CLOCK, WidgetKind.ANALOG, WidgetKind.WORLD -> assertEquals(listOf(Element.TIME), left)
+                WidgetKind.DATE, WidgetKind.SUN -> assertEquals("$kind keeps one line", 1, left.size)
+                WidgetKind.SCENE -> assertEquals("a scene can be just a picture", emptyList<Element>(), left)
+            }
         }
+    }
+
+    @Test
+    fun `a world clock has two to four cities, each once`() {
+        val clock = WidgetDesign(WidgetKind.WORLD)
+        assertEquals("Tehran", clock.cities.first().name)
+        assertTrue(clock.cities.size in 2..4)
+        val twice = clock.copy(cities = List(9) { clock.cities.first() }).repaired().cities
+        assertEquals(twice, twice.distinct())
+        assertTrue("$twice", twice.size in 2..4)
+        assertTrue(clock.copy(cities = emptyList()).repaired().cities.size in 2..4)
+        assertTrue("a zone this phone doesn't know", clock.copy(cities = clock.cities.map { it.copy(zoneId = "Mars/Base") }).repaired().cities.all { it.zone != null })
+        assertEquals(emptyList<City>(), WidgetDesign(WidgetKind.CLOCK).copy(cities = clock.cities).repaired().cities)
+    }
+
+    @Test
+    fun `a scene widget always has a scene`() {
+        assertEquals(Background.Scene(), WidgetDesign(WidgetKind.SCENE, Background.Solid(1)).repaired().background)
+        repeat(300) { assertTrue(WidgetDesign(WidgetKind.SCENE).surprise(Random(it)).background is Background.Scene) }
     }
 
     @Test
@@ -150,6 +176,9 @@ class DesignTest {
     fun `there are enough presets and no two look the same`() {
         assertTrue(Preset.entries.size >= 12)
         for (kind in WidgetKind.entries) assertEquals(Preset.entries.size, Preset.entries.map { it.design(kind) }.toSet().size)
+        assertTrue(Preset.entries.filter { it.suits(WidgetKind.SCENE) }.all { it.design(WidgetKind.SCENE).background is Background.Scene })
+        val places = Preset.entries.mapNotNull { (it.design(WidgetKind.CLOCK).background as? Background.Scene)?.view }
+        assertEquals("every place has a preset", SceneView.entries.toSet(), places.toSet())
         for (design in all) assertNotNull(DesignFile.decode(DesignFile.encode(design)))
     }
 

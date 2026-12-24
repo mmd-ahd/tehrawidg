@@ -1,10 +1,12 @@
 package app.tehrawidg.widget
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Build
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.StyleSpan
@@ -18,11 +20,15 @@ import androidx.core.graphics.createBitmap
 import app.tehrawidg.R
 import app.tehrawidg.domain.design.Align
 import app.tehrawidg.domain.design.Border
+import app.tehrawidg.domain.design.Contrast
 import app.tehrawidg.domain.design.Face
 import app.tehrawidg.domain.design.Hours
+import app.tehrawidg.domain.design.Swatch
 import app.tehrawidg.domain.design.Vertical
 import app.tehrawidg.domain.design.WidgetDesign
 import app.tehrawidg.render.Backdrop
+import app.tehrawidg.render.Symbol
+import app.tehrawidg.render.SymbolRenderer
 import app.tehrawidg.render.Tone
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -38,9 +44,11 @@ class TextArea private constructor(
     /** The wider strip at the top of tall scenes, or null. It is part of [height]. */
     val headline: DpSize?,
     private val margins: Margins,
-    private val backdrop: Backdrop,
+    private val tone: Tone,
+    private val halo: Backdrop.Halo,
     private val design: WidgetDesign,
     private val vertical: Vertical,
+    private val align: Align,
     private val context: Context,
 ) {
     private data class Margins(val left: Float, val top: Float, val widgetWidth: Float, val bottom: Float, val spare: Float)
@@ -55,6 +63,9 @@ class TextArea private constructor(
     /** One screen pixel in dp. */
     val pixel = 1 / density
 
+    /** Room that the soft edge of each line of text takes from its width. */
+    val edges get() = margins.spare
+
     /** How much larger or smaller the user wants the text. */
     val factor get() = design.textSize.factor
 
@@ -68,6 +79,9 @@ class TextArea private constructor(
         return if (widest * size <= within) size else within / widest
     }
 
+    /** The same for a live clock, whatever time it shows. */
+    fun fitClock(size: Float, within: Float = width): Float = minOf(size, within / WIDEST_TIMES.maxOf { widthOf(it, size = 1f, live = true) })
+
     /** Measured a little generously, because medium weight is wider. */
     fun widthOf(text: String, size: Float, live: Boolean = false): Float =
         paint(live).measureText(text) / 100f * size * 1.04f
@@ -78,30 +92,105 @@ class TextArea private constructor(
         typeface = if (pixel && live) Typeface.SANS_SERIF else this@TextArea.typeface
     }
 
+    /** Cuts off the top [heading] dp for a heading. What is left starts below it. */
+    fun split(heading: Float): Pair<TextArea, TextArea> {
+        fun part(top: Float, height: Float, bottom: Float, vertical: Vertical) = TextArea(
+            width, height.coerceAtLeast(MIN), headline = null, margins.copy(top = margins.top + top, bottom = bottom), tone, halo, design, vertical, align, context,
+        )
+        return part(0f, heading, margins.bottom + height - heading, Vertical.TOP) to part(heading, height - heading, margins.bottom, Vertical.CENTER)
+    }
+
+    /** A part of this area with centered text, measured from its top left corner. */
+    fun part(left: Float, top: Float, width: Float, height: Float): TextArea = TextArea(
+        width.coerceAtLeast(1f), height.coerceAtLeast(1f), headline = null,
+        margins.copy(left = margins.left + left, top = margins.top + top, bottom = margins.bottom + this.height - top - height),
+        tone, halo, design, Vertical.CENTER, Align.CENTER, context,
+    )
+
     /** Lines, rows and clocks below each other, no wider than [room]. */
     fun text(parts: List<RemoteViews?>, room: Float = width): RemoteViews {
         val right = (margins.widgetWidth - margins.left - room - margins.spare).coerceAtLeast(0f)
-        return group(R.layout.widget_text, parts, vertical.gravity or design.align.gravity, margins.left, margins.top, right, margins.bottom)
+        return group(R.layout.widget_text, parts, vertical.gravity or align.gravity, margins.left, margins.top, right, margins.bottom)
     }
 
     fun column(parts: List<RemoteViews?>, left: Float = 0f): RemoteViews =
-        group(R.layout.widget_column, parts, if (design.align == Align.END) Gravity.END else Gravity.START, left)
+        group(R.layout.widget_column, parts, if (align == Align.END) Gravity.END else Gravity.START, left)
 
     fun row(vararg parts: RemoteViews?): RemoteViews = group(R.layout.widget_row, parts.toList(), Gravity.CENTER_VERTICAL)
 
-    fun line(text: String, size: Float, bold: Boolean = false): RemoteViews {
-        if (design.face == Face.PIXEL) return drawn(text, size)
-        val layout = when (backdrop.halo) {
+    /** Columns of equal width across the whole area. */
+    fun cells(cells: List<List<RemoteViews?>>, gravity: (Int) -> Int = { Gravity.CENTER_HORIZONTAL }): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_cells).apply {
+            removeAllViews(R.id.content)
+            cells.forEachIndexed { i, parts -> addView(R.id.content, group(R.layout.widget_cell, parts, gravity(i))) }
+        }
+
+    /** Whole layers on top of each other, such as a heading and the rows on a plate. */
+    fun stack(vararg layers: RemoteViews?): RemoteViews = group(R.layout.widget_stack, layers.toList(), gravity = null)
+
+    /** A picture made for its exact size. */
+    fun icon(bitmap: Bitmap): RemoteViews = RemoteViews(context.packageName, R.layout.widget_icon).apply {
+        setImageViewBitmap(R.id.line, bitmap.also { it.density = context.resources.displayMetrics.densityDpi })
+    }
+
+    /** A weather symbol, as high as [size] or a little less. */
+    fun symbol(symbols: SymbolRenderer, symbol: Symbol, size: Float): RemoteViews {
+        // The same picture is shared, because Android limits the memory of a widget's pictures.
+        val bitmap = drawnSymbols.getOrPut(symbol to px(size)) {
+            symbols.draw(symbol, design.icons, px(size), color, edge = haloColor, onLight = isOnLight)
+        }
+        return icon(bitmap)
+    }
+
+    /** Hands that Android moves by itself, as large as the area allows. */
+    fun analog(): RemoteViews {
+        val layout = if (isOnLight) R.layout.widget_analog_dark else R.layout.widget_analog_light
+        return RemoteViews(context.packageName, layout).apply {
+            setViewPadding(R.id.content, px(margins.left), px(margins.top), px(margins.widgetWidth - margins.left - width), px(margins.bottom))
+            // Older phones keep ink or snow, because only Android 12 and later can colour the hands.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) for (part in listOf("setDialTintList", "setHourHandTintList", "setMinuteHandTintList")) {
+                when (tone) {
+                    is Tone.Fixed -> setColorStateList(R.id.clock, part, ColorStateList.valueOf(tone.color))
+                    is Tone.Following -> setColorStateList(R.id.clock, part, tone.color)
+                }
+            }
+        }
+    }
+
+    /** The colour of the text at this moment, for pictures. */
+    val color: Int
+        get() = when (tone) {
+            is Tone.Fixed -> tone.color
+            is Tone.Following -> context.getColor(tone.color)
+        }
+
+    private val haloColor: Int?
+        get() = when (halo) {
+            Backdrop.Halo.NONE -> null
+            Backdrop.Halo.DARK -> Swatch.INK.color
+            Backdrop.Halo.LIGHT -> Swatch.SNOW.color
+        }
+
+    /** Dark text means a light background. */
+    val isOnLight: Boolean get() = Contrast.of(color, Swatch.SNOW.color) > Contrast.of(color, Swatch.INK.color)
+
+    /** [spoken] is what TalkBack says for text that is shortened or made of signs. */
+    fun line(text: String, size: Float, bold: Boolean = false, spoken: String = text): RemoteViews {
+        if (design.face == Face.PIXEL) return drawn(text, size, spoken)
+        val layout = when (halo) {
             Backdrop.Halo.NONE -> if (bold) R.layout.widget_line_bold else R.layout.widget_line
             Backdrop.Halo.DARK -> if (bold) R.layout.widget_line_bold_dark else R.layout.widget_line_dark
             Backdrop.Halo.LIGHT -> if (bold) R.layout.widget_line_bold_light else R.layout.widget_line_light
         }
-        return styled(layout, size).apply { setTextViewText(R.id.line, withFace(text)) }
+        return styled(layout, size).apply {
+            setTextViewText(R.id.line, withFace(text))
+            setContentDescription(R.id.line, spoken.takeIf { it != text })
+        }
     }
 
-    /** The phone's time. The launcher keeps it running and picks the digits of the phone's language. */
-    fun clock(size: Float): RemoteViews {
-        val layout = when (backdrop.halo) {
+    /** The time on the phone or in [zone]. The launcher keeps it running and picks the digits of the phone's language. */
+    fun clock(size: Float, zone: String? = null): RemoteViews {
+        val layout = when (halo) {
             Backdrop.Halo.NONE -> R.layout.widget_clock
             Backdrop.Halo.DARK -> R.layout.widget_clock_dark
             Backdrop.Halo.LIGHT -> R.layout.widget_clock_light
@@ -109,11 +198,13 @@ class TextArea private constructor(
         return styled(layout, size).apply {
             setCharSequence(R.id.line, "setFormat12Hour", withFace(if (design.hours == Hours.H24) H24 else H12))
             setCharSequence(R.id.line, "setFormat24Hour", withFace(if (design.hours == Hours.H12) H12 else H24))
+            // Launchers reuse views, so a zone from an earlier design must be taken away again.
+            setString(R.id.line, "setTimeZone", zone)
         }
     }
 
     private fun styled(layout: Int, size: Float) = RemoteViews(context.packageName, layout).apply {
-        setTone(context, R.id.line, "setTextColor", backdrop.text)
+        setTone(context, R.id.line, "setTextColor", tone)
         setTextViewTextSize(R.id.line, TypedValue.COMPLEX_UNIT_DIP, size)
     }
 
@@ -128,12 +219,12 @@ class TextArea private constructor(
     }
 
     /** Text in the pixel font, as a picture with a description. */
-    private fun drawn(text: String, size: Float): RemoteViews {
+    private fun drawn(text: String, size: Float, spoken: String): RemoteViews {
         val paint = Paint().apply {
             typeface = this@TextArea.typeface
             textSize = size * density * PIXEL_SCALE
         }
-        val edge = if (backdrop.halo == Backdrop.Halo.NONE) 0f else 2 * density
+        val edge = if (halo == Backdrop.Halo.NONE) 0f else 2 * density
         val metrics = paint.fontMetrics
         val bitmap = createBitmap(
             ceil(paint.measureText(text) + 2 * edge).toInt().coerceIn(1, px(margins.widgetWidth).coerceAtLeast(1)),
@@ -144,36 +235,35 @@ class TextArea private constructor(
         val baseline = (bitmap.height - metrics.ascent - metrics.descent) / 2
         val canvas = Canvas(bitmap)
         if (edge > 0) {
-            paint.color = context.getColor(if (backdrop.halo == Backdrop.Halo.DARK) R.color.halo_dark else R.color.halo_light)
+            paint.color = context.getColor(if (halo == Backdrop.Halo.DARK) R.color.halo_dark else R.color.halo_light)
             for (dx in -1..1) for (dy in -1..1) canvas.drawText(text, edge + dx * edge / 2, baseline + dy * edge / 2, paint)
         }
-        paint.color = when (val tone = backdrop.text) {
-            is Tone.Fixed -> tone.color
-            is Tone.Following -> context.getColor(tone.color)
-        }
+        paint.color = color
         canvas.drawText(text, edge, baseline, paint)
         return RemoteViews(context.packageName, R.layout.widget_pixel_line).apply {
             setImageViewBitmap(R.id.line, bitmap)
-            setContentDescription(R.id.line, text)
+            setContentDescription(R.id.line, spoken)
         }
     }
 
     private fun group(
         layout: Int,
         parts: List<RemoteViews?>,
-        gravity: Int,
+        gravity: Int?,
         left: Float = 0f,
         top: Float = 0f,
         right: Float = 0f,
         bottom: Float = 0f,
     ) = RemoteViews(context.packageName, layout).apply {
         setViewPadding(R.id.content, px(left), px(top), px(right), px(bottom))
-        setInt(R.id.content, "setGravity", gravity)
+        if (gravity != null) setInt(R.id.content, "setGravity", gravity)
         removeAllViews(R.id.content) // The launcher reuses the views of the last update.
         parts.filterNotNull().forEach { addView(R.id.content, it) }
     }
 
-    private fun px(dp: Float) = (dp * density).roundToInt()
+    fun px(dp: Float) = (dp * density).roundToInt()
+
+    private val drawnSymbols = mutableMapOf<Pair<Symbol, Int>, Bitmap>()
 
     companion object {
         /** Height of a line of the system font as a share of its size, with a little to spare. */
@@ -183,8 +273,28 @@ class TextArea private constructor(
 
         /** Makes the pixel font as tall as the system font of the same size. */
         private const val PIXEL_SCALE = 1.33f
+
+        /** Height of a live clock as a share of its text size. It has no space above and below for accents. */
+        const val CLOCK_HEIGHT = 1.2f
+
+        /** The launcher uses the digits of the phone's language: Latin, Persian or Arabic. */
+        private val WIDEST_TIMES = listOf("00:00", "۰۰:۰۰", "۲۳:۵۶", "٠٠:٠٠", "٢٣:٥٦")
         private const val H12 = "h:mm"
         private const val H24 = "HH:mm"
+
+        /** The room on the sheet a scene has for lists, or null when there is none. */
+        fun onPlate(context: Context, design: WidgetDesign, backdrop: Backdrop, size: DpSize): TextArea? = backdrop.plate?.let { plate ->
+            val density = context.resources.displayMetrics.density
+            val halo = if (plate.halo == Backdrop.Halo.NONE || design.face == Face.PIXEL) 0f else HALO
+            fun dp(px: Int) = px / density
+            TextArea(
+                width = (dp(plate.right - plate.left) - 2 * PLATE_SIDE - 2 * halo).coerceAtLeast(MIN),
+                height = (dp(plate.bottom - plate.top) - 2 * PLATE_TOP).coerceAtLeast(MIN),
+                headline = null,
+                margins = Margins(dp(plate.left) + PLATE_SIDE, dp(plate.top) + PLATE_TOP, size.width.value, size.height.value - dp(plate.bottom) + PLATE_TOP, spare = 2 * halo),
+                plate.text, plate.halo, design, Vertical.CENTER, design.align, context,
+            )
+        }
 
         fun of(context: Context, design: WidgetDesign, backdrop: Backdrop, size: DpSize, isScene: Boolean): TextArea {
             val density = context.resources.displayMetrics.density
@@ -210,7 +320,7 @@ class TextArea private constructor(
                     height = (dp(backdrop.textBottom) - top).coerceAtLeast(MIN),
                     headline = DpSize((dp(backdrop.headlineRight) - side).dp, (dp(backdrop.headlineBottom) - top).dp).takeIf { it.height > 40.dp },
                     margins = margins(0f).copy(top = top),
-                    backdrop, design, Vertical.TOP, context,
+                    backdrop.text, backdrop.halo, design, Vertical.TOP, design.align, context,
                 )
             } else {
                 TextArea(
@@ -218,12 +328,14 @@ class TextArea private constructor(
                     height = (size.height.value - 2 * top).coerceAtLeast(MIN),
                     headline = null,
                     margins = margins(top),
-                    backdrop, design, design.vertical, context,
+                    backdrop.text, backdrop.halo, design, design.vertical, design.align, context,
                 )
             }
         }
 
         private const val MIN = 20f
+        private const val PLATE_SIDE = 6f
+        private const val PLATE_TOP = 4f
 
         /** The side padding of the text layouts with a soft edge. */
         private const val HALO = 4f

@@ -33,7 +33,7 @@ val LocalIsPreview = staticCompositionLocalOf { false }
 abstract class TehraWidget(val kind: WidgetKind) : GlanceAppWidget() {
     /** Backgrounds are drawn for the exact size, because pixel art must never be resized afterwards. */
     override val sizeMode = SizeMode.Exact
-    override val previewSizeMode = SizeMode.Responsive(setOf(DpSize(180.dp, 180.dp), DpSize(340.dp, 180.dp)))
+    override val previewSizeMode = SizeMode.Responsive(setOf(SQUARE, WIDE))
 
     /** The time of day in the launcher's widget picker. */
     protected open val previewTime: LocalTime = LocalTime.NOON
@@ -74,5 +74,11 @@ abstract class TehraWidget(val kind: WidgetKind) : GlanceAppWidget() {
         val message = RemoteViews(context.packageName, R.layout.widget_error)
         message.setTextViewText(R.id.message, context.inEnglish().getString(R.string.widget_error))
         AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, message)
+    }
+
+    companion object {
+        /** Previews of two by two and four by two cells, a little smaller than most launchers show them. */
+        val SQUARE = DpSize(180.dp, 180.dp)
+        val WIDE = DpSize(340.dp, 180.dp)
     }
 }

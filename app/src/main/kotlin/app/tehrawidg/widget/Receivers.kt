@@ -38,6 +38,14 @@ interface WidgetEntryPoint {
 val WIDGETS: Map<Class<out TehraWidgetReceiver>, TehraWidget> = mapOf(
     WeatherWidgetReceiver::class.java to WeatherWidget(),
     ClockWidgetReceiver::class.java to ClockWidget(),
+    HourlyWidgetReceiver::class.java to HourlyWidget(),
+    DailyWidgetReceiver::class.java to DailyWidget(),
+    AnalogWidgetReceiver::class.java to AnalogWidget(),
+    WorldWidgetReceiver::class.java to WorldWidget(),
+    DateWidgetReceiver::class.java to DateWidget(),
+    AirWidgetReceiver::class.java to AirWidget(),
+    SunWidgetReceiver::class.java to SunWidget(),
+    SceneWidgetReceiver::class.java to SceneWidget(),
 )
 
 class WeatherWidgetReceiver : TehraWidgetReceiver() {
@@ -46,6 +54,38 @@ class WeatherWidgetReceiver : TehraWidgetReceiver() {
 
 class ClockWidgetReceiver : TehraWidgetReceiver() {
     override val glanceAppWidget = ClockWidget()
+}
+
+class HourlyWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = HourlyWidget()
+}
+
+class DailyWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = DailyWidget()
+}
+
+class AnalogWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = AnalogWidget()
+}
+
+class WorldWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = WorldWidget()
+}
+
+class DateWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = DateWidget()
+}
+
+class AirWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = AirWidget()
+}
+
+class SunWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = SunWidget()
+}
+
+class SceneWidgetReceiver : TehraWidgetReceiver() {
+    override val glanceAppWidget = SceneWidget()
 }
 
 abstract class TehraWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -128,4 +168,12 @@ val WidgetKind.receiver: Class<out TehraWidgetReceiver>
     get() = when (this) {
         WidgetKind.WEATHER -> WeatherWidgetReceiver::class.java
         WidgetKind.CLOCK -> ClockWidgetReceiver::class.java
+        WidgetKind.HOURLY -> HourlyWidgetReceiver::class.java
+        WidgetKind.DAILY -> DailyWidgetReceiver::class.java
+        WidgetKind.ANALOG -> AnalogWidgetReceiver::class.java
+        WidgetKind.WORLD -> WorldWidgetReceiver::class.java
+        WidgetKind.DATE -> DateWidgetReceiver::class.java
+        WidgetKind.AIR -> AirWidgetReceiver::class.java
+        WidgetKind.SUN -> SunWidgetReceiver::class.java
+        WidgetKind.SCENE -> SceneWidgetReceiver::class.java
     }

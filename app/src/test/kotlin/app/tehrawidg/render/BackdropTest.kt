@@ -10,8 +10,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tehrawidg.FakeClock
 import app.tehrawidg.data.PhotoStore
 import app.tehrawidg.domain.DayPart
+import app.tehrawidg.domain.SceneMoment
 import app.tehrawidg.domain.design.Background
 import app.tehrawidg.domain.design.Contrast
+import app.tehrawidg.domain.design.Landmark
 import app.tehrawidg.domain.design.PixelSize
 import app.tehrawidg.domain.design.Swatch
 import app.tehrawidg.domain.design.TextColor
@@ -31,7 +33,7 @@ class BackdropTest {
     private val photos = PhotoStore(context, FakeClock())
     private val renderer = BackdropRenderer(context, SceneRenderer(context), photos)
 
-    private fun draw(design: WidgetDesign) = renderer.draw(design, 600, 400, 2f, DayPart.DAY, 0.5)
+    private fun draw(design: WidgetDesign) = renderer.draw(design, 600, 400, 2f, Landmark.AZADI to SceneMoment(DayPart.DAY, moonAge = 0.5))
 
     private fun Bitmap.colors() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.filter { Color.alpha(it) == 255 }.toSet()
 

@@ -81,11 +81,56 @@
     <string name="aqi_very_unhealthy">very unhealthy</string>
     <string name="aqi_hazardous">hazardous</string>
 
+    <string name="aqi_good_short">Good</string>
+    <string name="aqi_moderate_short">Moderate</string>
+    <string name="aqi_sensitive_short">Bad for some</string>
+    <string name="aqi_unhealthy_short">Unhealthy</string>
+    <string name="aqi_very_unhealthy_short">Very bad</string>
+    <string name="aqi_hazardous_short">Hazardous</string>
+    <string name="advice_good">Good for being outside</string>
+    <string name="advice_moderate">Fine outside for most people</string>
+    <string name="advice_sensitive">Children, elders and patients: rest more outside</string>
+    <string name="advice_unhealthy">Spend less time outside</string>
+    <string name="advice_very_unhealthy">Stay inside if you can</string>
+    <string name="advice_hazardous">Stay inside, windows closed</string>
+    <string name="advice_good_short">Enjoy outside</string>
+    <string name="advice_moderate_short">Fine for most</string>
+    <string name="advice_sensitive_short">Some: rest more</string>
+    <string name="advice_unhealthy_short">Go out less</string>
+    <string name="advice_very_unhealthy_short">Stay inside</string>
+    <string name="advice_hazardous_short">Stay inside</string>
+
+    <!-- The moon -->
+    <string name="moon_new">New moon</string>
+    <string name="moon_waxing_crescent">Waxing crescent</string>
+    <string name="moon_first_quarter">First quarter</string>
+    <string name="moon_waxing_gibbous">Waxing gibbous</string>
+    <string name="moon_full">Full moon</string>
+    <string name="moon_waning_gibbous">Waning gibbous</string>
+    <string name="moon_last_quarter">Last quarter</string>
+    <string name="moon_waning_crescent">Waning crescent</string>
+
     <!-- Widgets. Space is short, so these lines are too. Times look like 3:40 PM or 15:40. -->
     <string name="widget_weather_name">Weather</string>
-    <string name="widget_weather_description">Current weather over Azadi Tower, in the light of the moment.</string>
+    <string name="widget_weather_description">The weather now, over a place in Tehran in the light of the moment.</string>
     <string name="widget_clock_name">Clock</string>
-    <string name="widget_clock_description">The time over Azadi Tower, with the Jalali and Gregorian dates.</string>
+    <string name="widget_clock_description">The time over a place in Tehran, with the Jalali and Gregorian dates.</string>
+    <string name="widget_hourly_name">Next hours</string>
+    <string name="widget_hourly_description">The coming hours with temperature, weather and chance of rain.</string>
+    <string name="widget_daily_name">Next days</string>
+    <string name="widget_daily_description">Up to seven days with highs, lows and chance of rain.</string>
+    <string name="widget_analog_name">Analog clock</string>
+    <string name="widget_analog_description">A clock with hands and the date.</string>
+    <string name="widget_world_name">World clock</string>
+    <string name="widget_world_description">The time in two to four cities, starting with Tehran.</string>
+    <string name="widget_date_name">Date</string>
+    <string name="widget_date_description">Today in the Jalali and Gregorian calendars.</string>
+    <string name="widget_air_name">Air quality</string>
+    <string name="widget_air_description">The air quality index with plain advice.</string>
+    <string name="widget_sun_name">Sun and moon</string>
+    <string name="widget_sun_description">Sunrise, sunset, length of the day and phase of the moon.</string>
+    <string name="widget_scene_name">Tehran scene</string>
+    <string name="widget_scene_description">Pixel art of Tehran that follows the time, weather and seasons.</string>
     <string name="widget_feels">feels %1$s</string>
     <string name="widget_range">H %1$s L %2$s</string>
     <string name="widget_updated">Updated %1$s</string>
@@ -94,6 +139,25 @@
     <string name="widget_add_place">Tap to add one</string>
     <string name="widget_no_weather">Tap to load weather</string>
     <string name="widget_too_old">Tap to update weather</string>
+    <string name="widget_rain">%1$s chance of rain or snow</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_hours">%1$d h</string>
+    <string name="widget_behind">%1$s behind</string>
+    <string name="widget_ahead">%1$s ahead</string>
+    <string name="widget_scene_of">%1$s in pixel art</string>
+    <string name="widget_no_air">Tap to load air quality</string>
+    <string name="widget_old_air">Tap to update air quality</string>
+    <string name="widget_estimate">Model estimate, %1$s</string>
+    <string name="widget_particles">PM2.5 %1$d, PM10 %2$d μg/m³</string>
+    <string name="widget_particles_short">PM2.5 %1$d</string>
+    <string name="widget_sunrise">Sunrise</string>
+    <string name="widget_sunset">Sunset</string>
+    <string name="widget_moon">Moon</string>
+    <string name="widget_never">None</string>
+    <string name="widget_moon_lit">%1$d%% lit</string>
+    <string name="widget_daylight">%1$d h %2$d min of daylight</string>
+    <string name="widget_daylight_short">%1$d h %2$d min</string>
+    <string name="widget_no_sunset">No sunrise or sunset</string>
     <string name="widget_error">This widget couldn\'t be drawn. Open TehraWidg to refresh it.</string>
     <!-- Navigation -->
     <string name="tab_gallery">Gallery</string>
@@ -105,12 +169,8 @@
     <!-- Gallery -->
     <string name="gallery_title">Gallery</string>
     <string name="filter_all">All</string>
-    <string name="kind_weather">Weather</string>
-    <string name="kind_clock">Clock</string>
 
     <!-- Editor -->
-    <string name="editor_weather">Weather widget</string>
-    <string name="editor_clock">Clock widget</string>
     <string name="preview_of">Preview, %1$s</string>
     <string name="preview_size">Preview size</string>
     <string name="size_small">Small</string>
@@ -147,7 +207,7 @@
     <string name="editor_tab_more">More</string>
 
     <string name="background">Background</string>
-    <string name="background_scene">Azadi Tower</string>
+    <string name="background_scene">Tehran scene</string>
     <string name="background_solid">One color</string>
     <string name="background_gradient">Two colors</string>
     <string name="background_photo">Your photo</string>
@@ -155,13 +215,30 @@
     <string name="background_transparent">See-through</string>
     <string name="background_system_note">Takes its colors from your wallpaper and follows dark mode.</string>
     <string name="background_transparent_note">Only the text is drawn, with a soft edge so it can be read on any wallpaper.</string>
+    <string name="scene_view">Place</string>
+    <string name="scene_azadi">Azadi Tower</string>
+    <string name="scene_milad">Milad Tower</string>
+    <string name="scene_tabiat">Tabiat Bridge</string>
+    <string name="scene_damavand">Mount Damavand</string>
+    <string name="scene_valiasr">Valiasr Street</string>
+    <string name="scene_bazaar">Grand Bazaar</string>
+    <string name="scene_golestan">Golestan Palace</string>
+    <string name="scene_darband">Darband</string>
+    <string name="scene_rotate">New every day</string>
+    <string name="scene_match">Match the weather</string>
+    <string name="scene_rotate_note">Goes through all eight places, one a day.</string>
+    <string name="scene_match_note">Damavand on clear days, Valiasr in the rain, Darband in the snow, and so on.</string>
+    <string name="scene_weather">Show the weather</string>
+    <string name="scene_weather_note">Clouds, rain, snow, dust and smog as they are in your city.</string>
+    <string name="scene_calendar">Follow the calendar</string>
+    <string name="scene_calendar_note">Seasons, Nowruz and Yalda. Off keeps it summer.</string>
     <string name="scene_light">Light</string>
     <string name="light_real">Real time</string>
     <string name="light_dawn">Dawn</string>
     <string name="light_day">Day</string>
     <string name="light_sunset">Sunset</string>
     <string name="light_night">Night</string>
-    <string name="scene_light_note">Real time follows the sun: at your city for weather, on this phone\'s clock for clocks.</string>
+    <string name="scene_light_note">Real time follows the sun: at your city for weather, by this phone\'s clock for clocks.</string>
     <string name="change_photo">Change photo</string>
     <string name="photo_note">The photo stays on this phone. It is darkened or lightened just enough to keep text readable.</string>
     <string name="pixel_size">Pixel size</string>
@@ -197,7 +274,7 @@
     <string name="layout_lines">What it shows</string>
     <string name="layout_note">Lines at the bottom of the list are left out first when the widget is small.</string>
     <string name="always_shown">Always shown</string>
-    <string name="always_shown_age">Always shown, so you know how old the weather is</string>
+    <string name="always_shown_age">Always shown, so you know how old the data is</string>
     <string name="move_line_up">Move %1$s up</string>
     <string name="move_line_down">Move %1$s down</string>
     <string name="line_temperature">Temperature</string>
@@ -208,6 +285,17 @@
     <string name="line_time">Time</string>
     <string name="line_jalali">Jalali date</string>
     <string name="line_gregorian">Gregorian date</string>
+    <string name="line_icon">Weather icon</string>
+    <string name="line_rain">Chance of rain</string>
+    <string name="line_day">Day and time difference</string>
+    <string name="line_weekday">Weekday</string>
+    <string name="line_aqi">Air quality index</string>
+    <string name="line_level">Level</string>
+    <string name="line_advice">Advice</string>
+    <string name="line_particles">Fine dust (PM2.5 and PM10)</string>
+    <string name="line_sun">Sunrise and sunset</string>
+    <string name="line_daylight">Length of the day</string>
+    <string name="line_moon">Moon</string>
     <string name="align">Alignment</string>
     <string name="align_start">Left</string>
     <string name="align_center">Center</string>
@@ -219,6 +307,10 @@
     <string name="vertical_scene_note">On a scene, text stays in the open sky at the top.</string>
     <string name="padding">Space around text</string>
 
+    <string name="icons">Weather icons</string>
+    <string name="icons_pixel">Pixel</string>
+    <string name="icons_outline">Outline</string>
+    <string name="icons_filled">Filled</string>
     <string name="corners">Corners</string>
     <string name="corners_system">Phone\'s own</string>
     <string name="corners_square">Square</string>
@@ -233,6 +325,10 @@
     <string name="dp">%1$d dp</string>
 
     <string name="city">City</string>
+    <string name="cities">Cities</string>
+    <string name="cities_note">Two to four cities. The first one is at the left or on top.</string>
+    <string name="cities_full">Remove a city to add another one.</string>
+    <string name="add_other_city">Add</string>
     <string name="city_first">First in Places</string>
     <string name="unit">Temperature unit</string>
     <string name="unit_app">Same as app</string>
@@ -268,7 +364,7 @@
     <string name="exported">Exported</string>
     <string name="export_failed">Couldn\'t write the file. Try another folder.</string>
     <string name="imported">%1$s imported</string>
-    <string name="imported_without_photo">%1$s imported. Its photo isn\'t in the file, so the Azadi scene is used.</string>
+    <string name="imported_without_photo">%1$s imported. Its photo isn\'t in the file, so a Tehran scene is used.</string>
     <string name="import_not_design">That file isn\'t a TehraWidg design.</string>
     <string name="import_newer">That design was made with a newer TehraWidg. Update the app to open it.</string>
 

@@ -1,5 +1,12 @@
 package app.tehrawidg
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import app.tehrawidg.data.PhotoStore
+import app.tehrawidg.render.BackdropRenderer
+import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.ui.common.Previews
+import kotlinx.coroutines.Dispatchers
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.tehrawidg.data.settings.SettingsStore
 import app.tehrawidg.domain.AirQuality
@@ -77,3 +84,9 @@ class FakeDeviceLocation(var result: DeviceLocation.Result) : DeviceLocation {
 
 fun settingsStore(folder: TemporaryFolder, scope: CoroutineScope) =
     SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.root.resolve("settings.preferences_pb") })
+
+/** Draws in the app's screens at once, on the test's own thread. */
+fun previews(): Previews {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    return Previews(BackdropRenderer(context, SceneRenderer(context), PhotoStore(context, FakeClock())), Dispatchers.Unconfined)
+}

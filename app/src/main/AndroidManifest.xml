@@ -74,6 +74,102 @@
                 android:resource="@xml/widget_clock" />
         </receiver>
 
+        <receiver
+            android:name=".widget.HourlyWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_hourly_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hourly" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DailyWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_daily_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AnalogWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_analog_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_analog" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WorldWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_world_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_world" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DateWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_date" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AirWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_air_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_air" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SunWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_sun_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sun" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SceneWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_scene_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_scene" />
+        </receiver>
+
         <!-- Reached only through a PendingIntent of this app. -->
         <receiver
             android:name=".widget.WidgetPinnedReceiver"
