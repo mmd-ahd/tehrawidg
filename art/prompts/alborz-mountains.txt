@@ -1,0 +1,5 @@
+A very wide horizontal strip of the Alborz mountain range north of Tehran, seen straight on from the city, as an isolated background layer for a side-view game.
+One continuous ridge line running from the left edge to the right edge of the image, with broad, gently jagged peaks of similar height,
+snow on the upper third with crisp shapes, blue-grey and dusty violet rock below, a slightly paler hazy base. Only two or three flat tones per surface, light from the upper left.
+The bottom edge of the mountains is a straight horizontal line across the full width. No sky, no clouds, no trees, no buildings, no sun.
+Everything above the ridge and below the straight base line is one flat solid #FF00FF magenta.

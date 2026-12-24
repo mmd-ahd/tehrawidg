@@ -1,0 +1,8 @@
+The Azadi Tower in Tehran as a tiny low-resolution game sprite, drawn on a grid of only 80 by 60 very large square pixels and shown enlarged, so every pixel is a big visible block.
+Exact front elevation, perfectly symmetrical outline, whole monument visible, centred. Only five flat colours: light cream marble, mid beige marble, grey-brown shadow, very dark brown, and turquoise.
+Accurate shape: about 1.4 times as wide at its feet as it is tall. Two broad legs sweep outward to the ground in smooth concave curves and rise into a narrower blocky rectangular upper tower.
+The flat top has two small raised corner points beside a slightly lower centre. Just below the top is one single row of evenly spaced dark window slots, each one pixel wide.
+Between the legs is a tall rounded arch open to the background, and directly above it a pointed Persian arch filled with a very simple, bold diamond lattice: turquoise diamonds separated by cream lines, only a few large diamonds.
+Each leg has just four or five clean one-pixel-wide darker flute lines that follow its curve from the ground up to the tower. Large calm flat areas between the lines. Left faces lit, right faces in shadow.
+No outline, no texture, no brick joints, no speckles, no ground, no trees, no shadow on the ground.
+The whole background, including the see-through arch opening, is one flat solid #FF00FF magenta.

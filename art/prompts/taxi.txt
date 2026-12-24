@@ -1,0 +1,3 @@
+One Tehran city taxi as a single isolated game sprite, exact side view facing left: a boxy four-door 1990s Iranian saloon car, similar in proportion to a Peugeot 405,
+painted plain warm yellow, dark windows, black bumpers and tyres, small roof sign with no writing. Big simple shapes that stay readable when the sprite is only 24 pixels wide.
+No ground, no shadow, no driver. The whole background is one flat solid #FF00FF magenta.

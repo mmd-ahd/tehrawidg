@@ -1,0 +1,14 @@
+{
+  "name": "Tehran 32",
+  "key": "#FF00FF",
+  "colors": [
+    ["ink",        "#12141F"], ["night",      "#1E2440"], ["dusk",       "#34406B"], ["slate",      "#53648C"],
+    ["haze",       "#8296B4"], ["mist",       "#B4C4D6"], ["snow",       "#F4F7F5"], ["sky_deep",   "#2F6FB0"],
+    ["sky",        "#5CA4DC"], ["sky_pale",   "#A6D6EE"], ["tile_deep",  "#0E5468"], ["tile",       "#1C8C96"],
+    ["tile_pale",  "#6CCBC0"], ["marble_lit", "#E6DFD0"], ["marble",     "#C4B9A6"], ["marble_mid", "#968B7E"],
+    ["marble_dim", "#625B5C"], ["dust",       "#D8B27A"], ["clay",       "#B0754A"], ["brick",      "#7E4634"],
+    ["earth",      "#4A2E2C"], ["lamp",       "#FFE9A3"], ["taxi",       "#F7BE2B"], ["amber",      "#EE8A33"],
+    ["ember",      "#D9543A"], ["anar",       "#A3223B"], ["rose",       "#E98C92"], ["plum",       "#6A3560"],
+    ["plane_lit",  "#A8BE55"], ["plane",      "#5E8C40"], ["plane_dim",  "#2F5A3C"], ["asphalt",    "#363A45"]
+  ]
+}

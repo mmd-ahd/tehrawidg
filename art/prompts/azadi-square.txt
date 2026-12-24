@@ -1,0 +1,8 @@
+A very wide horizontal foreground strip for a side-view game, drawn with very large square pixels and shown enlarged, every pixel a big visible block. Only eight flat colours: two greens, dark green, pale cream stone, beige stone, light turquoise blue, white, and dark grey asphalt.
+It is Azadi Square in Tehran seen flat from across the ring road. In horizontal bands from top to bottom:
+1. a wide flat mown green lawn, crossed by a few thin pale cream stone paths in a simple geometric pattern; exactly in the centre a broad pale stone promenade comes straight towards the viewer, getting wider, with two rows of small light turquoise rectangular pools on it;
+2. a low clipped dark-green hedge with tiny white flowers, running the whole width;
+3. a street kerb painted in alternating green and white blocks, running the whole width;
+4. a wide dark grey asphalt road with one thin dashed white line, filling the bottom quarter.
+The top edge of the lawn is a straight horizontal line. The strip runs unbroken from the left edge to the right edge.
+No trees, no bushes above the hedge, no buildings, no monument, no cars, no people, no lamps, no sky. Everything above the lawn is one flat solid #FF00FF magenta.

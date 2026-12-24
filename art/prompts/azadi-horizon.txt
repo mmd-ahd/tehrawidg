@@ -1,0 +1,7 @@
+A very wide, very thin strip of distant city horizon as a tiny low-resolution game background, drawn with very large square pixels and shown enlarged, every pixel a big visible block. Only seven flat colours: dark green, mid green, beige, brown-beige, grey, white, and pale turquoise.
+It is the flat western edge of Tehran seen from far away across Azadi Square. From the left edge to the right edge: a continuous low dark-green tree line with a slightly uneven top.
+Left half: only trees, a few long low pale warehouse roofs just showing above them, and three thin grey street-light masts.
+Exactly in the centre: one small white mosque with a single round white dome, rising a little above the trees.
+Right of the centre: one plain grey slab tower block, then a long row of beige slab apartment blocks of equal height with tiny regular dark windows, standing behind the trees.
+Everything stays low: the tallest building is only about three times the height of the trees. The base is a straight horizontal line across the full width.
+No mountains, no hills, no clouds, no sun, no road, no cars, no people, no minarets, no monument. Everything above and below the strip is one flat solid #FF00FF magenta.

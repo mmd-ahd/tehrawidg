@@ -1,0 +1,8 @@
+The Azadi Tower in Tehran as a single isolated game sprite, exact front elevation, perfectly symmetrical, whole monument visible,
+centred, filling most of a square image. Accurate shape: a wide monument of pale cream-white marble, about as wide at its feet as it is tall.
+Two broad legs sweep outward to the ground in smooth concave curves, wide at the base and rising into a narrower, blocky, almost
+rectangular upper tower whose flat top is notched like a crown, with a row of small dark vertical slot windows just below the top.
+Between the legs is a tall central opening: a lower parabolic arch open to the background, and above it a pointed Persian arch whose
+recess is filled with a ribbed diamond lattice vault with small turquoise tile accents. Long thin vertical flutes run down
+the legs and follow their curve. Lit from the upper left, shaded on the right. No ground, no trees, no people, no shadow on the ground.
+The whole background, including the see-through arch opening, is one flat solid #FF00FF magenta.

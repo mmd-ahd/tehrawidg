@@ -1,0 +1,272 @@
+{
+ "frame": [
+  160,
+  80
+ ],
+ "times": {
+  "day": {
+   "sky": [
+    [
+     "sky",
+     20
+    ],
+    [
+     "sky_pale",
+     80
+    ]
+   ],
+   "body": "sun",
+   "swap": {}
+  },
+  "dawn": {
+   "sky": [
+    [
+     "slate",
+     10
+    ],
+    [
+     "haze",
+     20
+    ],
+    [
+     "rose",
+     32
+    ],
+    [
+     "mist",
+     44
+    ],
+    [
+     "haze",
+     80
+    ]
+   ],
+   "body": null,
+   "swap": {
+    "snow": "rose",
+    "mist": "haze",
+    "haze": "slate",
+    "slate": "dusk",
+    "dusk": "night",
+    "marble_lit": "marble",
+    "marble": "marble_mid",
+    "marble_mid": "marble_dim",
+    "marble_dim": "dusk",
+    "plane_lit": "plane",
+    "plane": "plane_dim",
+    "plane_dim": "night",
+    "tile_pale": "tile",
+    "tile": "tile_deep"
+   },
+   "landmark": {
+    "snow": "snow",
+    "marble_lit": "marble_lit",
+    "marble": "mist",
+    "marble_mid": "haze",
+    "marble_dim": "slate",
+    "tile": "tile",
+    "tile_deep": "tile_deep"
+   }
+  },
+  "sunset": {
+   "sky": [
+    [
+     "plum",
+     10
+    ],
+    [
+     "anar",
+     20
+    ],
+    [
+     "ember",
+     32
+    ],
+    [
+     "amber",
+     46
+    ],
+    [
+     "taxi",
+     80
+    ]
+   ],
+   "body": "low_sun",
+   "swap": {
+    "snow": "rose",
+    "mist": "plum",
+    "haze": "plum",
+    "slate": "dusk",
+    "dusk": "night",
+    "marble_lit": "dust",
+    "marble": "clay",
+    "marble_mid": "brick",
+    "marble_dim": "earth",
+    "plane_lit": "plane",
+    "plane": "plane_dim",
+    "plane_dim": "earth",
+    "tile": "tile_deep",
+    "asphalt": "night"
+   },
+   "landmark": {
+    "snow": "dust",
+    "marble_lit": "clay",
+    "marble": "brick",
+    "marble_mid": "earth",
+    "marble_dim": "earth",
+    "tile": "tile_deep",
+    "tile_deep": "tile_deep"
+   }
+  },
+  "night": {
+   "sky": [
+    [
+     "ink",
+     22
+    ],
+    [
+     "night",
+     80
+    ]
+   ],
+   "body": "moon",
+   "stars": true,
+   "swap": {
+    "snow": "haze",
+    "mist": "slate",
+    "haze": "dusk",
+    "slate": "night",
+    "dusk": "night",
+    "marble_lit": "lamp",
+    "marble": "dust",
+    "marble_mid": "clay",
+    "marble_dim": "brick",
+    "plane_lit": "plane_dim",
+    "plane": "plane_dim",
+    "plane_dim": "night",
+    "asphalt": "ink",
+    "tile": "tile_pale",
+    "tile_deep": "tile"
+   },
+   "background": {
+    "snow": "mist",
+    "mist": "slate",
+    "marble_lit": "dusk",
+    "marble": "dusk",
+    "dust": "dusk",
+    "clay": "night",
+    "marble_dim": "lamp",
+    "marble_mid": "lamp",
+    "asphalt": "ink"
+   }
+  }
+ },
+ "scenes": {
+  "azadi": {
+   "site": "art/sites/azadi.md",
+   "body": {
+    "day": [
+     82,
+     13
+    ],
+    "night": [
+     82,
+     13
+    ],
+    "sunset": [
+     62,
+     47
+    ]
+   },
+   "layers": [
+    [
+     "azadi_horizon",
+     112,
+     44,
+     "background"
+    ],
+    [
+     "azadi",
+     112,
+     -4,
+     "landmark"
+    ],
+    [
+     "azadi_square",
+     112,
+     59,
+     "foreground"
+    ],
+    [
+     "taxi",
+     30,
+     66,
+     "foreground",
+     "flip"
+    ]
+   ],
+   "calm": [
+    4,
+    4,
+    68,
+    38
+   ]
+  },
+  "azadi_square": {
+   "site": "art/sites/azadi.md",
+   "crop": [
+    40,
+    0,
+    120,
+    80
+   ],
+   "body": {
+    "day": [
+     108,
+     12
+    ],
+    "night": [
+     108,
+     12
+    ],
+    "sunset": [
+     50,
+     47
+    ]
+   },
+   "layers": [
+    [
+     "azadi_horizon",
+     86,
+     44,
+     "background"
+    ],
+    [
+     "azadi_s",
+     86,
+     20,
+     "landmark"
+    ],
+    [
+     "azadi_square",
+     86,
+     59,
+     "foreground"
+    ],
+    [
+     "taxi",
+     60,
+     66,
+     "foreground",
+     "flip"
+    ]
+   ],
+   "calm": [
+    44,
+    4,
+    96,
+    20
+   ]
+  }
+ }
+}

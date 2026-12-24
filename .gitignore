@@ -1,0 +1,11 @@
+__pycache__/
+art/raw/.lock
+art/review/
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
+.idea/
+.claude/

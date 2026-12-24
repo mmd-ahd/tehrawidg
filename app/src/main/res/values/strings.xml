@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">TehraWidg</string>
+
+    <!-- Places -->
+    <string name="places_title">Places</string>
+    <string name="add_city">Add a city</string>
+    <string name="use_my_location">Use my location</string>
+    <string name="finding_location">Finding you…</string>
+    <string name="current_location">Current location</string>
+    <string name="refresh">Refresh</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="places_empty_title">No places yet</string>
+    <string name="places_empty_body">Add a city to see its weather, air quality and local time.</string>
+    <string name="place_options">Options for %1$s</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="remove">Remove</string>
+    <string name="removed_place">%1$s removed</string>
+    <string name="undo">Undo</string>
+    <string name="local_time">%1$s local time</string>
+    <string name="high_low">High %1$s, low %2$s</string>
+    <string name="feels_like">Feels like %1$s</string>
+    <string name="no_weather_yet">Weather not loaded yet</string>
+    <string name="forecast_ran_out">The saved forecast has run out</string>
+    <string name="attribution_start">Weather data by</string>
+    <string name="attribution_source" translatable="false">Open-Meteo.com</string>
+    <string name="attribution_end">(CC BY 4.0). Air quality is a model estimate, not a station reading.</string>
+
+    <!-- Problems. The last saved weather stays on screen, so each message says so. -->
+    <string name="problem_offline">Can\'t reach the weather service. Check your connection. Saved weather is shown until then.</string>
+    <string name="problem_rate_limited">The free weather service has reached its limit. Saved weather is shown until it opens again.</string>
+    <string name="problem_service_down">The weather service has a problem. Saved weather is shown. Try again later.</string>
+    <string name="problem_bad_data">The weather service sent an answer the app can\'t read. Saved weather is shown.</string>
+
+    <!-- Location -->
+    <string name="location_denied">TehraWidg can\'t use your location. Allow it in Settings, or add your city by name.</string>
+    <string name="location_off">Location is turned off on this phone. Turn it on, or add your city by name.</string>
+    <string name="location_not_found">Couldn\'t find your location. Add your city by name instead.</string>
+    <string name="open_settings">Settings</string>
+
+    <!-- Search -->
+    <string name="search_title">Add a city</string>
+    <string name="search_label">City name</string>
+    <string name="search_hint">Type a city in English or Persian.</string>
+    <string name="search_empty">No city matches “%1$s”. Check the spelling, or try a larger city nearby.</string>
+    <string name="search_failed">Can\'t search right now. Check your connection.</string>
+    <string name="try_again">Try again</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Age of data. %1$s is one of the "Updated" lines below. -->
+    <string name="from_saved_forecast">From the saved forecast. %1$s</string>
+    <string name="updated_now">Updated just now</string>
+    <string name="updated_minutes">Updated %1$d min ago</string>
+    <string name="updated_hours">Updated %1$d h ago</string>
+    <plurals name="updated_days">
+        <item quantity="one">Updated %1$d day ago</item>
+        <item quantity="other">Updated %1$d days ago</item>
+    </plurals>
+
+    <!-- Conditions -->
+    <string name="condition_clear">Clear</string>
+    <string name="condition_mostly_clear">Mostly clear</string>
+    <string name="condition_partly_cloudy">Partly cloudy</string>
+    <string name="condition_cloudy">Cloudy</string>
+    <string name="condition_fog">Fog</string>
+    <string name="condition_drizzle">Drizzle</string>
+    <string name="condition_rain">Rain</string>
+    <string name="condition_heavy_rain">Heavy rain</string>
+    <string name="condition_freezing_rain">Freezing rain</string>
+    <string name="condition_snow">Snow</string>
+    <string name="condition_heavy_snow">Heavy snow</string>
+    <string name="condition_storm">Thunderstorm</string>
+
+    <!-- Air quality -->
+    <string name="aqi_line">Air quality %1$d, %2$s</string>
+    <string name="aqi_good">good</string>
+    <string name="aqi_moderate">moderate</string>
+    <string name="aqi_sensitive">unhealthy for sensitive groups</string>
+    <string name="aqi_unhealthy">unhealthy</string>
+    <string name="aqi_very_unhealthy">very unhealthy</string>
+    <string name="aqi_hazardous">hazardous</string>
+</resources>

@@ -1,0 +1,5 @@
+A very wide horizontal foreground strip for a side-view game: the edge of Azadi Square in Tehran, seen flat from the side.
+From top to bottom: a low neat row of rounded green shrubs and a few small dark green pines and plane trees at the far left and far right only,
+with the centre left low and open; a strip of mown green lawn; a pale stone kerb; a dark grey asphalt road along the very bottom with a thin dashed line.
+The strip runs unbroken from the left edge to the right edge. No vehicles, no people, no buildings, no monument, no sky.
+Everything above the plants is one flat solid #FF00FF magenta.
