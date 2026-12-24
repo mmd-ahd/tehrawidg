@@ -3,4 +3,12 @@
     <color name="window_background">#F4F7F5</color>
     <color name="widget_loading">#A6D6EE</color>
     <color name="widget_error_text">#12141F</color>
+
+    <!-- Colours from the wallpaper need Android 12. Older phones get turquoise tile. -->
+    <color name="wallpaper_fill">#0E5468</color>
+    <color name="wallpaper_text">#F4F7F5</color>
+
+    <!-- The soft edge of text on a see-through widget. -->
+    <color name="halo_dark">#12141F</color>
+    <color name="halo_light">#F4F7F5</color>
 </resources>

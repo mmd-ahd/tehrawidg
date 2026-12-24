@@ -1,5 +1,6 @@
 package app.tehrawidg.domain
 
+import app.tehrawidg.domain.design.WidgetDesign
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -12,9 +13,11 @@ data class WidgetSnapshot(
     val phoneZone: ZoneId,
     val is24Hour: Boolean,
     val temperatureUnit: TemperatureUnit,
-    /** In the user's order. The weather widget shows the first one. */
+    /** In the user's order. A widget without a place of its own shows the first one. */
     val places: List<Place>,
     val weather: Map<String, PlaceWeather>,
+    /** How each placed widget looks, by its Android widget ID. */
+    val designs: Map<Int, WidgetDesign> = emptyMap(),
 ) {
     val place: Place? get() = places.firstOrNull()
     val forecast: Forecast? get() = place?.let { weather[it.id]?.forecast }
@@ -34,11 +37,23 @@ data class WidgetSnapshot(
                 ?: Spot(Place.Tehran.latitude, offset.totalSeconds / SECONDS_PER_DEGREE)
         }
 
+    /** The same moment, seen by one widget: its own place comes first. If that was removed, the first one is left. */
+    fun forDesign(design: WidgetDesign): WidgetSnapshot {
+        val own = places.firstOrNull { it.id == design.placeId }
+        return copy(
+            places = if (own == null) places else listOf(own) + (places - own),
+            temperatureUnit = design.unit.unit ?: temperatureUnit,
+        )
+    }
+
+    /** When any of the placed widgets would next look different without new data. */
+    fun nextChange(): Instant = (designs.values.map { forDesign(it).ownNextChange() } + ownNextChange()).min()
+
     /**
-     * When any widget would next look different without new data: other light, a new day, or a measured temperature
+     * Other light, a new day, or a measured temperature
      * that has become too old and gives way to the hourly forecast.
      */
-    fun nextChange(): Instant {
+    private fun ownNextChange(): Instant {
         val midnight = today.plusDays(1).atStartOfDay(phoneZone).toInstant()
         val reading = forecast?.at(now)
         val readingEnds = when {

@@ -23,7 +23,7 @@ class RefreshWorker @AssistedInject constructor(
 
     /** Retries only what a retry can fix soon. Otherwise the next period is early enough. */
     override suspend fun doWork(): Result {
-        val problem = weather.refresh(places.places.first())
+        val problem = weather.refresh(places.places.first(), force = inputData.getBoolean(FORCE, false))
         widgets.updateAll()
         return when (problem) {
             Reason.OFFLINE, Reason.SERVICE_DOWN -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
@@ -31,7 +31,9 @@ class RefreshWorker @AssistedInject constructor(
         }
     }
 
-    private companion object {
-        const val MAX_RETRIES = 2
+    companion object {
+        /** Also refreshes weather that is still recent. */
+        const val FORCE = "force"
+        private const val MAX_RETRIES = 2
     }
 }

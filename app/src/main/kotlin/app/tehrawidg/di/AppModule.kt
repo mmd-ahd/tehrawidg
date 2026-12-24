@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.work.WorkManager
+import app.tehrawidg.data.DesignRepository
+import app.tehrawidg.data.PhotoStore
 import app.tehrawidg.data.PlacesRepository
 import app.tehrawidg.data.WeatherRepository
 import app.tehrawidg.data.db.TehraDatabase
@@ -13,6 +15,7 @@ import app.tehrawidg.data.openmeteo.OpenMeteoProvider
 import app.tehrawidg.data.settings.SettingsStore
 import app.tehrawidg.domain.DeviceLocation
 import app.tehrawidg.domain.WeatherProvider
+import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.render.SceneRenderer
 import dagger.Module
 import dagger.Provides
@@ -80,5 +83,13 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun sceneRenderer(@ApplicationContext context: Context) = SceneRenderer(context)
+    fun photos(@ApplicationContext context: Context, clock: Clock) = PhotoStore(context, clock)
+
+    @Provides
+    @Singleton
+    fun designs(database: TehraDatabase, photos: PhotoStore, clock: Clock) = DesignRepository(database.designs(), photos, clock)
+
+    @Provides
+    @Singleton
+    fun renderer(@ApplicationContext context: Context, photos: PhotoStore) = BackdropRenderer(context, SceneRenderer(context), photos)
 }

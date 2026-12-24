@@ -95,4 +95,191 @@
     <string name="widget_no_weather">Tap to load weather</string>
     <string name="widget_too_old">Tap to update weather</string>
     <string name="widget_error">This widget couldn\'t be drawn. Open TehraWidg to refresh it.</string>
+    <!-- Navigation -->
+    <string name="tab_gallery">Gallery</string>
+    <string name="tab_mine">Mine</string>
+    <string name="tab_places">Places</string>
+    <string name="tab_settings">Settings</string>
+    <string name="back">Back</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Gallery</string>
+    <string name="filter_all">All</string>
+    <string name="kind_weather">Weather</string>
+    <string name="kind_clock">Clock</string>
+
+    <!-- Editor -->
+    <string name="editor_weather">Weather widget</string>
+    <string name="editor_clock">Clock widget</string>
+    <string name="preview_of">Preview, %1$s</string>
+    <string name="preview_size">Preview size</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="size_placed">Shown at the size it has on your home screen.</string>
+    <string name="wallpaper_dark">Try on a dark wallpaper</string>
+    <string name="wallpaper_light">Try on a light wallpaper</string>
+    <string name="redo">Redo</string>
+    <string name="reset">Reset</string>
+    <string name="surprise_me">Surprise me</string>
+    <string name="add_to_home">Add to home screen</string>
+    <string name="save_widget">Save widget</string>
+    <string name="save_design">Save design</string>
+    <string name="save_changes">Save changes</string>
+    <string name="discard_title">Discard your changes?</string>
+    <string name="discard_body">The changes you made to this design aren\'t saved.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="name_title">Name this design</string>
+    <string name="name_label">Name</string>
+    <string name="name_default">My design</string>
+    <string name="save">Save</string>
+    <string name="design_saved">Saved in Mine</string>
+    <string name="design_changed">Changes saved</string>
+    <string name="pin_unsupported">Your home screen app can\'t add widgets from here. Hold an empty spot on the home screen, choose Widgets, then TehraWidg.</string>
+    <string name="photo_failed">Couldn\'t open that photo. Try another one.</string>
+
+    <string name="editor_tab_scene">Scene</string>
+    <string name="editor_tab_color">Color</string>
+    <string name="editor_tab_text">Text</string>
+    <string name="editor_tab_layout">Layout</string>
+    <string name="editor_tab_shape">Shape</string>
+    <string name="editor_tab_more">More</string>
+
+    <string name="background">Background</string>
+    <string name="background_scene">Azadi Tower</string>
+    <string name="background_solid">One color</string>
+    <string name="background_gradient">Two colors</string>
+    <string name="background_photo">Your photo</string>
+    <string name="background_system">Wallpaper colors</string>
+    <string name="background_transparent">See-through</string>
+    <string name="background_system_note">Takes its colors from your wallpaper and follows dark mode.</string>
+    <string name="background_transparent_note">Only the text is drawn, with a soft edge so it can be read on any wallpaper.</string>
+    <string name="scene_light">Light</string>
+    <string name="light_real">Real time</string>
+    <string name="light_dawn">Dawn</string>
+    <string name="light_day">Day</string>
+    <string name="light_sunset">Sunset</string>
+    <string name="light_night">Night</string>
+    <string name="scene_light_note">Real time follows the sun: at your city for weather, on this phone\'s clock for clocks.</string>
+    <string name="change_photo">Change photo</string>
+    <string name="photo_note">The photo stays on this phone. It is darkened or lightened just enough to keep text readable.</string>
+    <string name="pixel_size">Pixel size</string>
+    <string name="app_colors">Tehran palette</string>
+    <string name="app_colors_note">Redraws the photo in the 32 colors of the scenes.</string>
+
+    <string name="color_text">Text color</string>
+    <string name="color_auto">Automatic</string>
+    <string name="color_custom">Custom color</string>
+    <string name="color_text_note">Made lighter or darker where the background would make it hard to read.</string>
+    <string name="color_background">Background color</string>
+    <string name="color_top">Top color</string>
+    <string name="color_bottom">Bottom color</string>
+    <string name="color_border">Border color</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="color_hex">Hex code</string>
+    <string name="color_hex_error">Use six digits or letters A to F.</string>
+    <string name="use_color">Use color</string>
+
+    <string name="font">Font</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Mono</string>
+    <string name="font_pixel">Pixel</string>
+    <string name="font_pixel_clock_note">The running time keeps the phone\'s font. Android widgets can\'t use other fonts for a live clock.</string>
+    <string name="text_size">Text size</string>
+    <string name="text_bold">Bold</string>
+    <string name="text_normal">Normal</string>
+
+    <string name="layout_lines">What it shows</string>
+    <string name="layout_note">Lines at the bottom of the list are left out first when the widget is small.</string>
+    <string name="always_shown">Always shown</string>
+    <string name="always_shown_age">Always shown, so you know how old the weather is</string>
+    <string name="move_line_up">Move %1$s up</string>
+    <string name="move_line_down">Move %1$s down</string>
+    <string name="line_temperature">Temperature</string>
+    <string name="line_place">City</string>
+    <string name="line_range">High and low</string>
+    <string name="line_condition">Conditions</string>
+    <string name="line_age">Time of update</string>
+    <string name="line_time">Time</string>
+    <string name="line_jalali">Jalali date</string>
+    <string name="line_gregorian">Gregorian date</string>
+    <string name="align">Alignment</string>
+    <string name="align_start">Left</string>
+    <string name="align_center">Center</string>
+    <string name="align_end">Right</string>
+    <string name="vertical">Position</string>
+    <string name="vertical_top">Top</string>
+    <string name="vertical_center">Middle</string>
+    <string name="vertical_bottom">Bottom</string>
+    <string name="vertical_scene_note">On a scene, text stays in the open sky at the top.</string>
+    <string name="padding">Space around text</string>
+
+    <string name="corners">Corners</string>
+    <string name="corners_system">Phone\'s own</string>
+    <string name="corners_square">Square</string>
+    <string name="corners_note">Some home screens round every widget their own way.</string>
+    <string name="border">Border</string>
+    <string name="border_none">None</string>
+    <string name="border_thin">Thin</string>
+    <string name="border_thick">Thick</string>
+    <string name="shadow">Shadow</string>
+    <string name="opacity">Background opacity</string>
+    <string name="percent">%1$d%%</string>
+    <string name="dp">%1$d dp</string>
+
+    <string name="city">City</string>
+    <string name="city_first">First in Places</string>
+    <string name="unit">Temperature unit</string>
+    <string name="unit_app">Same as app</string>
+    <string name="celsius" translatable="false">°C</string>
+    <string name="fahrenheit" translatable="false">°F</string>
+    <string name="hours">Hours</string>
+    <string name="hours_phone">Same as phone</string>
+    <string name="hours_12">12-hour</string>
+    <string name="hours_24">24-hour</string>
+    <string name="tap">When tapped</string>
+    <string name="tap_open">Open TehraWidg</string>
+    <string name="tap_refresh">Update the weather</string>
+    <string name="tap_alarms">Open alarms</string>
+    <string name="tap_app">Open another app</string>
+    <string name="tap_app_chosen">Open %1$s</string>
+    <string name="tap_nothing">Do nothing</string>
+    <string name="choose_app">Choose an app</string>
+
+    <!-- Mine -->
+    <string name="mine_title">My widgets</string>
+    <string name="mine_placed">On your home screen</string>
+    <string name="mine_placed_empty">No widgets yet. Pick a design in the gallery and add it to your home screen.</string>
+    <string name="mine_saved">Saved designs</string>
+    <string name="mine_saved_empty">Save a design in the editor to use it again or share it as a file.</string>
+    <string name="open_gallery">Open gallery</string>
+    <string name="import_design">Import</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="rename">Rename</string>
+    <string name="export">Export to a file</string>
+    <string name="delete">Delete</string>
+    <string name="deleted_design">%1$s deleted</string>
+    <string name="copy_name">%1$s copy</string>
+    <string name="exported">Exported</string>
+    <string name="export_failed">Couldn\'t write the file. Try another folder.</string>
+    <string name="imported">%1$s imported</string>
+    <string name="imported_without_photo">%1$s imported. Its photo isn\'t in the file, so the Azadi scene is used.</string>
+    <string name="import_not_design">That file isn\'t a TehraWidg design.</string>
+    <string name="import_newer">That design was made with a newer TehraWidg. Update the app to open it.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_temperature">Temperature</string>
+    <string name="settings_temperature_note">Used by every widget without its own unit.</string>
+    <string name="settings_refresh">Update the weather every</string>
+    <string name="settings_refresh_note">Android may wait longer when the battery is low or the phone hasn\'t been used.</string>
+    <string name="minutes">%1$d min</string>
+    <string name="settings_data">Data sources</string>
+    <string name="settings_version">TehraWidg %1$s</string>
+    <string name="settings_free">Free, with no ads, account or tracking. Your cities are sent to Open-Meteo as coordinates to get their weather.</string>
 </resources>

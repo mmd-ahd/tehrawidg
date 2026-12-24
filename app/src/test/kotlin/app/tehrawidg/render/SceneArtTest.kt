@@ -5,6 +5,8 @@ import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tehrawidg.domain.DayPart
+import app.tehrawidg.domain.design.Contrast
+import app.tehrawidg.domain.design.Swatch
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -58,14 +60,9 @@ class SceneArtTest {
             val name = "$w x $h dp, density $density, $part"
             val wide = (w * density).toInt()
             val high = (h * density).toInt()
-            val image = renderer.render(wide, high, density, part, 0.5, systemRoundsCorners = true)
+            val image = renderer.render(wide, high, density, part, 0.5, cornerDp = null)
             assertTrue("$name covers the widget", image.bitmap.width >= wide && image.bitmap.height >= high)
-            val fit = SceneFit.of(wide, high, density)
-            val bleed = SceneRenderer.BLEED
-            val scene = art.compose(fit.scene, part, fit.columns + 2 * bleed, fit.extraTop + bleed, 0.5)
-            val contrast = SceneRenderer.worstContrast(
-                image.textColor, scene, bleed, art.textSpace(fit.scene, fit.columns, fit.extraTop),
-            )
+            val contrast = listOf(Swatch.INK, Swatch.SNOW).maxOf { Contrast.worst(it.color, image.behindText) }
             assertTrue("$name: contrast $contrast", contrast >= 4.5)
             // Android 17 allows 6 bytes per screen pixel for all sizes together. Portrait and landscape make two.
             assertTrue("$name: ${image.bitmap.allocationByteCount} bytes", image.bitmap.allocationByteCount <= 2.6 * wide * high)

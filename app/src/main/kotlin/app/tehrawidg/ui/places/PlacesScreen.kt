@@ -233,7 +233,7 @@ fun PlacesScreen(
                         modifier = Modifier.animateItem(),
                     )
                 }
-                item(key = "attribution") { Attribution() }
+                item(key = "attribution") { Attribution(Modifier.content().padding(top = 8.dp, bottom = 24.dp)) }
             }
         }
     }
@@ -428,7 +428,7 @@ private fun PlaceActions(locating: Boolean, onAddCity: () -> Unit, onUseMyLocati
 }
 
 @Composable
-private fun Attribution() {
+fun Attribution(modifier: Modifier = Modifier) {
     val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
     Text(
         text = buildAnnotatedString {
@@ -440,6 +440,6 @@ private fun Attribution() {
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.content().padding(top = 8.dp, bottom = 24.dp),
+        modifier = modifier,
     )
 }

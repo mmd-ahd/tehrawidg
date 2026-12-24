@@ -5,9 +5,12 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import app.tehrawidg.data.settings.SettingsStore
 import app.tehrawidg.widget.WIDGETS
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,6 +34,15 @@ class RefreshScheduler @Inject constructor(
         if (hasWidgets()) enqueue(settings.settings.first().refreshEvery, ExistingPeriodicWorkPolicy.KEEP)
     }
 
+    /** For a tap on a widget. Taps while a refresh is waiting or running are ignored. */
+    fun refreshNow() {
+        val request = OneTimeWorkRequestBuilder<RefreshWorker>()
+            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+            .setInputData(workDataOf(RefreshWorker.FORCE to true))
+            .build()
+        workManager.enqueueUniqueWork(REFRESH_NOW, ExistingWorkPolicy.KEEP, request)
+    }
+
     fun stopIfUnused() {
         if (!hasWidgets()) workManager.cancelUniqueWork(WORK_NAME)
     }
@@ -50,5 +62,6 @@ class RefreshScheduler @Inject constructor(
 
     companion object {
         const val WORK_NAME = "refresh-weather"
+        const val REFRESH_NOW = "refresh-weather-now"
     }
 }

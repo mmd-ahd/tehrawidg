@@ -3,31 +3,49 @@ package app.tehrawidg.widget
 import androidx.compose.runtime.Composable
 import app.tehrawidg.domain.JalaliDate
 import app.tehrawidg.domain.WidgetSnapshot
-import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.domain.design.Element
+import app.tehrawidg.domain.design.WidgetDesign
+import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.render.BackdropRenderer
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** The phone's time, run by the launcher itself, so it is right even when the app isn't running. */
-class ClockWidget : SceneWidget() {
+class ClockWidget : TehraWidget(WidgetKind.CLOCK) {
     override val previewTime: LocalTime = LocalTime.of(16, 50)
 
     @Composable
-    override fun Content(snapshot: WidgetSnapshot, renderer: SceneRenderer) {
-        val dates = listOf(JalaliDate.of(snapshot.today).toString(), snapshot.today.format(GREGORIAN))
+    override fun Show(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer) {
         // No description for the whole widget: TalkBack then reads the live clock and the dates themselves.
-        Scene(renderer, snapshot, snapshot.clockLight, description = null) { area ->
+        Frame(renderer, snapshot, design, snapshot.clockLight, description = null) { area ->
+            // Dates are dropped from the end when there is no room.
             val lines = when {
                 area.height >= TextArea.COMFORTABLE -> 2
                 area.height >= ONE_DATE_FROM -> 1
                 else -> 0
             }
-            val line = if (lines == 0) 0f else area.fit(area.lineSize(lines, within = area.height * 0.45f), dates)
-            val room = area.headline?.width?.value ?: area.width
-            val height = area.headline?.height?.value ?: (area.height - lines * line * TextArea.LINE_HEIGHT)
-            val clock = area.fit(size = height / CLOCK_HEIGHT, texts = WIDEST_TIMES, within = room)
-            area.text(area.clock(clock), *dates.take(lines).mapIndexed { i, date -> area.line(date, line, bold = i == 0) }.toTypedArray(), room = room)
+            val dates = design.layout.filter { it.visible && it.element != Element.TIME }.map { it.element }.take(lines)
+            val shown = design.layout.map { it.element }.filter { it == Element.TIME || it in dates }
+            val words = dates.associateWith {
+                if (it == Element.JALALI) JalaliDate.of(snapshot.today).toString() else snapshot.today.format(GREGORIAN)
+            }
+            val line = if (words.isEmpty()) 0f
+            else area.fit(area.lineSize(lines, within = area.height * 0.45f), words.values.toList())
+            val top = area.headline.takeIf { shown.first() == Element.TIME }
+            val room = top?.width?.value ?: area.width
+            val height = top?.height?.value ?: (area.height - words.size * line * TextArea.LINE_HEIGHT)
+            val clock = area.fitClock(size = height / CLOCK_HEIGHT * minOf(1f, area.factor), within = room)
+            area.text(
+                parts = shown.map { if (it == Element.TIME) area.clock(clock) else area.line(words.getValue(it), line, bold = it == dates.first()) },
+                room = room,
+            )
         }
+    }
+
+    private fun TextArea.fitClock(size: Float, within: Float): Float {
+        val widest = WIDEST_TIMES.maxOf { widthOf(it, size = 1f, live = true) }
+        return minOf(size, within / widest)
     }
 
     private companion object {

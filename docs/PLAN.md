@@ -21,7 +21,7 @@ Checked 2026-12-24. App name: **TehraWidg**. The Persian name is for the project
 AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, KSP 2.3.16, Compose BOM 2026.12.00, Glance 1.2.0, Room 2.8.5, DataStore 1.3.0,
 WorkManager 2.12.0, Navigation 3 1.2.2, Lifecycle 2.11.1, Activity 1.13.1, Hilt 2.61, OkHttp 5.5.1,
 kotlinx.serialization 1.13.0, Coroutines 1.11.0, Roborazzi 1.83.0, Robolectric 4.18.1.
-They build together, checked in Phases 2 and 3 (Navigation 3 is not in use yet). Room 3.0.3 is also stable; 2.8.5 is the lower-risk choice.
+They build together, checked in Phases 2 and 3 (androidx.exifinterface 1.4.2 joined in Phase 4, to turn photos the right way up). Room 3.0.3 is also stable; 2.8.5 is the lower-risk choice.
 
 ## 2. Architecture
 
@@ -123,6 +123,21 @@ Dawn, sunset and night are palette swaps with their own sky, lights and sun or m
 - The picker doesn't say how large it draws a preview, so previews may resize the scene. Placed widgets never do.
 - Android's alarm window means the light can change up to 10 minutes late, or later while the phone sleeps.
 
+### Learned in Phase 4
+
+- Glance adds its own data address to a start-activity intent, so an implicit intent such as "show alarms" matches nothing. Every tap opens a named app component.
+- R8 removes the constructor of Glance `ActionCallback` classes. The debug build hides this, so tap actions must be checked in the release build. `proguard-rules.pro` keeps them.
+- Opaque bitmaps are RGB_565, and its rounding costs a little contrast. Contrast is judged on the rounded colours.
+- A widget can't read the wallpaper behind it, so see-through text gets an outline and its contrast can't be promised.
+
+Choices made in Phase 4:
+
+- The age of the weather and the time of a clock can be moved but not hidden. The brief asks for both "always show data age" and "show or hide"; reliability wins.
+- Over a scene, text stays in the open sky at the top. Alignment and position apply to the other backgrounds.
+- The live clock can't use the pixel font. Everything else on the widget can.
+- Rotating scenes, scenes that match the weather, and icon styles come in Phase 5, with the scenes and icons they need.
+- Wallpaper colours need Android 12. Before Android 12 the launcher opens the editor when a widget is added.
+
 ## 5. Design tokens
 
 Named after the palette. Light theme is a clear Tehran morning, dark theme the city at night.
@@ -137,7 +152,7 @@ Named after the palette. Light theme is a clear Tehran morning, dark theme the c
 | selected | taxi `#F7BE2B` with ink text | same | 10.8 |
 | destructive | anar `#A3223B` with snow text | same | 6.8 |
 
-- Type: Pixelify Sans (SIL OFL) for screen titles and large numbers only; the system font for everything else. Titles 32 sp, section 20 sp, body 16 sp, label 14 sp.
+- Type: Jersey 10 (SIL OFL; it replaced Pixelify Sans in Phase 4, whose 5 looks like an S and whose 7 looks like a 1) for screen titles and large numbers only; the system font for everything else. Titles 40 sp, section 20 sp, body 16 sp, label 14 sp.
 - Space: 4, 8, 12, 16, 24, 32 dp. Touch targets 48 dp or more.
 - Shape: stepped pixel corners (2 dp steps) on scene cards and the primary button; everything else is square or a plain 12 dp radius.
 - Motion: scene layers drift in the app only and stop when animations are turned off.

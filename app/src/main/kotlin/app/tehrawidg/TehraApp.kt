@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import app.tehrawidg.data.DesignRepository
 import app.tehrawidg.data.PlacesRepository
 import app.tehrawidg.data.WeatherRepository
 import app.tehrawidg.data.settings.SettingsStore
@@ -28,6 +29,7 @@ class TehraApp : Application(), Configuration.Provider {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var scheduler: RefreshScheduler
     @Inject lateinit var weather: WeatherRepository
+    @Inject lateinit var designs: DesignRepository
     @Inject lateinit var widgets: WidgetUpdater
 
     override val workManagerConfiguration: Configuration
@@ -40,6 +42,7 @@ class TehraApp : Application(), Configuration.Provider {
         super.onCreate()
         scope.launch { places.addTehranOnFirstRun() }
         scope.launch { widgets.publishPreviews() }
+        scope.launch { designs.cleanUpPhotos() }
         scope.launch {
             settings.settings.map { it.refreshEvery }.distinctUntilChanged().collect(scheduler::sync)
         }

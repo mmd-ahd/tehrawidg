@@ -2,9 +2,11 @@
 
 Android home-screen widgets for weather, clock and date, with original pixel art of Tehran that follows the real time and weather. Free, no ads, no account, no tracking. English only.
 
-Status: Phase 3 of 7. Two widgets work: current weather and a digital clock, both over Azadi Tower at dawn, day, sunset or night. The Places screen is backed by live weather. It has run on an Android 17 emulator, not on a real phone or on One UI. The plan is in [docs/PLAN.md](docs/PLAN.md).
+Status: Phase 4 of 7. Two widgets work, current weather and a digital clock, and each placed one can have its own look. Azadi Tower is the only scene so far. The app has run on an Android 17 emulator, not on a real phone or on One UI. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
-![Both widgets at dawn, noon, sunset and night on an emulator](docs/screenshots/phase3.png)
+![Gallery, editor and My widgets](docs/screenshots/phase4.png)
+
+![Adding a widget, two copies with their own look, a photo background and a Persian phone, on an emulator](docs/screenshots/phase4-emulator.png)
 
 ## Build
 
@@ -22,8 +24,9 @@ Needs JDK 21 and the Android SDK with platform 37.2 and build tools 37.0.0. Put 
 
 ```
 domain/    models and rules, no Android code apart from serialization
-data/      Open-Meteo, Room (places, cached weather), DataStore (settings), location
-render/    draws a scene for an exact size in screen pixels
+  design/  how a widget looks: options, presets, contrast, undo, the file format
+data/      Open-Meteo, Room (places, cached weather, designs), DataStore (settings), location, photos
+render/    draws a scene, colour or photo for an exact size in screen pixels
 widget/    Glance widgets, their receivers, and what makes them redraw
 work/      background refresh, only while a widget is placed
 ui/        Compose screens
@@ -36,7 +39,20 @@ di/        Hilt
 - A scene is composed at one pixel per art pixel, then enlarged by a whole number to the widget's exact size. The launcher never resizes it.
 - Widget text uses plain RemoteViews layouts, because Glance's own ones turn around on a Persian or Arabic phone.
 - Widgets redraw when their data changes and at the next change of light or date. One inexact alarm does that. It doesn't wake the phone, so a sleeping phone catches up when it wakes. The clock itself is a system `TextClock` and needs no updates.
+- The editor preview is the real widget: it builds the same RemoteViews as the home screen and shows them in the app.
+- Every placed widget owns a copy of its design, so changing one never changes another. A design is JSON in Room, and each value is brought back into range when it is read.
+- Text colour is checked against the pixels behind it. Below 4.5:1 the text gets lighter or darker, or gets an outline, or the photo is calmed down.
 - To change the weather service, write another `WeatherProvider`. Nothing else knows about Open-Meteo.
+
+## Design files
+
+"Export to a file" in My widgets writes a design as a small JSON file, and "Import" reads one.
+
+```json
+{ "tehrawidg": 1, "name": "Sunny", "design": { "kind": "weather", "background": { "type": "solid", "color": -2131 } } }
+```
+
+`tehrawidg` is the format version; a file from a newer version is refused with a message. Anything left out gets its default. A photo and the chosen city stay on the phone and are not in the file.
 
 ## Art
 
@@ -53,7 +69,9 @@ tools/export_icon.py                           # launcher icon from the tower sp
 
 The app sends the coordinates of your places to Open-Meteo, and city searches to its geocoder. Your own position is only read when you tap "Use my location", is approximate, and is rounded to about 1 km. The phone's own geocoder, if it has one, is asked for the name of that rounded position.
 
+The app keeps its own copy of a background photo, shrunk to at most 640 pixels. It is not in exported designs or in cloud backups.
+
 ## Credits
 
 - Weather, air quality and city search: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use. Air quality comes from the Copernicus Atmosphere Monitoring Service. City names come from GeoNames.
-- Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font License 1.1.
+- Font: [Jersey 10](https://fonts.google.com/specimen/Jersey+10), SIL Open Font License 1.1.

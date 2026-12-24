@@ -9,60 +9,122 @@ import app.tehrawidg.domain.Forecast
 import app.tehrawidg.domain.Reading
 import app.tehrawidg.domain.WidgetSnapshot
 import app.tehrawidg.inEnglish
-import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.domain.design.Element
+import app.tehrawidg.domain.design.WidgetDesign
+import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.ui.places.label
 import app.tehrawidg.ui.places.temperature
 import app.tehrawidg.ui.places.time
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
-class WeatherWidget : SceneWidget() {
+class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
     @Composable
-    override fun Content(snapshot: WidgetSnapshot, renderer: SceneRenderer) {
+    override fun Show(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer) {
         val text = WeatherText.of(LocalContext.current.inEnglish(), snapshot)
-        Scene(renderer, snapshot, snapshot.weatherLight, text.description) { area ->
+        Frame(renderer, snapshot, design, snapshot.weatherLight, text.description) { area ->
             when {
                 text.temperature == null -> message(area, text)
-                area.height >= TextArea.COMFORTABLE -> full(area, text, text.temperature)
-                else -> compact(area, text, text.temperature)
+                area.height >= TextArea.COMFORTABLE -> full(area, text, design)
+                else -> compact(area, text, design)
             }
         }
     }
 
-    /** Temperature with place and range beside it, then the condition and the age of the data. */
-    private fun full(area: TextArea, text: WeatherText, temperature: String): RemoteViews {
-        val top = area.headline
-        val big = if (top == null) area.height * 0.4f else top.height.value / TextArea.LINE_HEIGHT
+    private class Line(val text: String, val bold: Boolean)
+
+    private fun lines(text: WeatherText, elements: List<Element>, short: Boolean = false): List<Line> = elements.mapNotNull {
+        when (it) {
+            Element.PLACE -> Line(text.place, bold = true)
+            Element.RANGE -> text.range?.let { range -> Line(range, bold = false) }
+            Element.CONDITION -> Line(if (short) text.shortCondition else text.condition, bold = short)
+            Element.AGE -> Line(if (short) text.shortAge else text.age, bold = false)
+            else -> null
+        }
+    }.filter { it.text.isNotEmpty() }
+
+    /** The temperature with up to two lines beside it, and the other lines above and below in the user's order. */
+    private fun full(area: TextArea, text: WeatherText, design: WidgetDesign): RemoteViews {
+        val shown = design.layout.filter { it.visible }.map { it.element }
+        val at = shown.indexOf(Element.TEMPERATURE)
+        if (at < 0) return plain(area, lines(text, shown))
+        val above = lines(text, shown.take(at))
+        val after = lines(text, shown.drop(at + 1))
+        // Beside the temperature is best, unless that makes the lines too small.
+        return (minOf(2, after.size) downTo 0).map { beside -> Arrangement(area, text.temperature!!, above, after.take(beside), after.drop(beside)) }
+            .maxWith(compareBy({ (it.line * 2).roundToInt() }, { it.beside.size }))
+            .build(area)
+    }
+
+    private class Arrangement(area: TextArea, val temperature: String, val above: List<Line>, val beside: List<Line>, val below: List<Line>) {
+        private val top = area.headline.takeIf { above.isEmpty() }
         val room = top?.width?.value ?: area.width
-        val beside = room - area.widthOf(temperature, big) - GAP
-        val line = area.fit(
-            size = area.fit(
-                size = area.lineSize(lines = 2, within = area.height - big * TextArea.LINE_HEIGHT),
-                texts = listOf(text.condition, text.age),
-            ),
-            texts = listOfNotNull(text.range),
-            within = beside,
-        )
-        val names = area.column(area.line(text.place, line, bold = true), text.range?.let { area.line(it, line) }, left = GAP)
-        return area.text(area.row(area.line(temperature, big), names), area.line(text.condition, line), area.line(text.age, line), room = room)
+        val big: Float
+        val line: Float
+
+        init {
+            val rows = above.size + below.size
+            val wanted = area.lineSize(lines = 2)
+            val share = area.height * SHARES[rows.coerceAtMost(SHARES.lastIndex)]
+            val lines = rows * wanted * TextArea.LINE_HEIGHT
+            val tall = if (top != null) top.height.value / TextArea.LINE_HEIGHT * minOf(1f, area.factor)
+            else ((area.height - lines) / TextArea.LINE_HEIGHT).coerceIn(share * 0.85f, share * area.factor)
+            // Leaves at least a third of the width to the lines beside it.
+            big = area.fit(tall, listOf(temperature), within = if (beside.isEmpty()) room else room * 2 / 3 - GAP)
+            // Every line is rounded up to whole pixels.
+            val left = area.height - big * TextArea.LINE_HEIGHT - (rows + 1) * area.pixel
+            val fitted = area.fit(
+                size = if (rows == 0) wanted else minOf(wanted, left / rows / TextArea.LINE_HEIGHT),
+                texts = (above + below).map { it.text },
+            )
+            // A long city name may be shortened. Numbers may not.
+            line = area.fit(
+                size = if (beside.isEmpty()) fitted else minOf(fitted, big / beside.size),
+                texts = beside.filterNot { it.bold }.map { it.text },
+                within = room - area.widthOf(temperature, big) - GAP,
+            )
+        }
+
+        fun build(area: TextArea): RemoteViews {
+            fun List<Line>.draw() = map { area.line(it.text, line, it.bold) }
+            val number = area.line(temperature, big)
+            val hero = if (beside.isEmpty()) number else area.row(number, area.column(beside.draw(), left = GAP))
+            return area.text(above.draw() + hero + below.draw(), room)
+        }
     }
 
-    /** Small widgets keep the temperature, the condition and the age. */
-    private fun compact(area: TextArea, text: WeatherText, temperature: String): RemoteViews {
-        val big = minOf(area.height / TextArea.LINE_HEIGHT, 34f)
-        val beside = area.width - area.widthOf(temperature, big) - GAP
-        val line = area.fit(area.lineSize(lines = 2), listOf(text.shortCondition, text.shortAge), within = beside)
-        val words = area.column(area.line(text.shortCondition, line, bold = true), area.line(text.shortAge, line), left = GAP)
-        return area.text(area.row(area.line(temperature, big), words))
+    /** Small widgets keep the temperature, one more line and the age. */
+    private fun compact(area: TextArea, text: WeatherText, design: WidgetDesign): RemoteViews {
+        val shown = design.layout.filter { it.visible }.map { it.element }
+        val extra = listOf(Element.CONDITION, Element.PLACE, Element.RANGE).firstOrNull { it in shown }
+        val lines = lines(text, shown.filter { it == Element.AGE || it == extra }, short = true)
+        if (Element.TEMPERATURE !in shown) return plain(area, lines)
+        // The temperature gives way where the lines beside it would become too small to read.
+        val (big, line) = COMPACT_SHARES.map { share ->
+            val big = area.fit(minOf(area.height / TextArea.LINE_HEIGHT, 34f), listOf(text.temperature!!), within = area.width * share)
+            val beside = area.width - area.widthOf(text.temperature, big) - GAP
+            big to area.fit(area.lineSize(lines = 2), lines.map { it.text }, within = beside)
+        }.let { sizes -> sizes.firstOrNull { it.second >= SMALLEST } ?: sizes.last() }
+        return area.text(listOf(area.row(area.line(text.temperature!!, big), area.column(lines.map { area.line(it.text, line, it.bold) }, left = GAP))))
     }
 
-    private fun message(area: TextArea, text: WeatherText): RemoteViews {
-        val line = area.fit(area.lineSize(lines = 2), listOf(text.condition))
-        return area.text(area.line(text.place, line, bold = true), area.line(text.condition, line))
+    private fun plain(area: TextArea, lines: List<Line>): RemoteViews {
+        val size = area.fit(area.lineSize(lines.size), lines.map { it.text })
+        return area.text(lines.map { area.line(it.text, size, it.bold) })
     }
+
+    private fun message(area: TextArea, text: WeatherText) =
+        plain(area, listOf(Line(text.place, bold = true), Line(text.condition, bold = false)))
 
     private companion object {
         const val GAP = 8f
+        const val SMALLEST = 9f
+        val COMPACT_SHARES = listOf(0.5f, 0.4f, 0.3f, 0.24f)
+
+        /** How much of the height the temperature takes, by the number of lines above and below it. */
+        val SHARES = floatArrayOf(0.6f, 0.5f, 0.4f, 0.34f, 0.3f)
     }
 }
 

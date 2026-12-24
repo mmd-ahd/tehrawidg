@@ -1,5 +1,6 @@
 package app.tehrawidg.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -94,8 +95,64 @@ interface WeatherCacheDao {
     }
 }
 
-@Database(entities = [PlaceEntity::class, WeatherCacheEntity::class], version = 1)
+/** The design of one placed widget. [json] is a serialized [app.tehrawidg.domain.design.WidgetDesign]. */
+@Entity(tableName = "placements")
+data class PlacementEntity(
+    @PrimaryKey @ColumnInfo(name = "widget_id") val widgetId: Int,
+    val json: String,
+)
+
+/** A design the user saved under a name. */
+@Entity(tableName = "designs")
+data class DesignEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val json: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+@Dao
+interface DesignDao {
+    @Query("SELECT * FROM placements")
+    fun observePlacements(): Flow<List<PlacementEntity>>
+
+    @Query("SELECT * FROM placements")
+    suspend fun placements(): List<PlacementEntity>
+
+    @Upsert
+    suspend fun place(rows: List<PlacementEntity>)
+
+    @Query("DELETE FROM placements WHERE widget_id IN (:widgetIds)")
+    suspend fun forget(widgetIds: Set<Int>)
+
+    /** New IDs can be the same numbers as old ones, so all rows are read before any is written. */
+    @Transaction
+    suspend fun move(newIds: Map<Int, Int>) {
+        val rows = placements().filter { it.widgetId in newIds }
+        forget(newIds.keys)
+        place(rows.map { it.copy(widgetId = newIds.getValue(it.widgetId)) })
+    }
+
+    @Query("SELECT * FROM designs ORDER BY updated_at DESC")
+    fun observeDesigns(): Flow<List<DesignEntity>>
+
+    @Query("SELECT * FROM designs")
+    suspend fun designs(): List<DesignEntity>
+
+    @Upsert
+    suspend fun save(design: DesignEntity)
+
+    @Query("DELETE FROM designs WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
+@Database(
+    entities = [PlaceEntity::class, WeatherCacheEntity::class, PlacementEntity::class, DesignEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class TehraDatabase : RoomDatabase() {
     abstract fun places(): PlaceDao
     abstract fun weather(): WeatherCacheDao
+    abstract fun designs(): DesignDao
 }

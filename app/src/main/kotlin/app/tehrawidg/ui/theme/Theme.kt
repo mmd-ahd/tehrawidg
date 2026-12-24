@@ -85,11 +85,11 @@ private val Dark = darkColorScheme(
     inversePrimary = Palette.TileDeep,
 )
 
-private val Pixelify = FontFamily(Font(R.font.pixelify_sans))
+private val Pixel = FontFamily(Font(R.font.jersey_10))
 
 /** The pixel font is for screen titles and large numbers only. */
 private val Type = Typography(
-    headlineLarge = TextStyle(fontFamily = Pixelify, fontSize = 32.sp, lineHeight = 40.sp),
+    headlineLarge = TextStyle(fontFamily = Pixel, fontSize = 40.sp, lineHeight = 44.sp),
     titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 28.sp),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),

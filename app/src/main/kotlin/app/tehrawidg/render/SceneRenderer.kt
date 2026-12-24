@@ -4,14 +4,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
-import androidx.core.graphics.ColorUtils
 import app.tehrawidg.domain.DayPart
 import kotlin.math.roundToInt
 
 /** A finished background and what the text on top needs to know about it. */
 class SceneImage(
     val bitmap: Bitmap,
-    val textColor: Int,
+    /** Every colour that can be behind the text. */
+    val behindText: Set<Int>,
     /** The area free for text, measured from the widget's top left corner, in screen pixels. */
     val textRight: Int,
     val textBottom: Int,
@@ -66,12 +66,13 @@ class SceneRenderer(context: Context) {
         density: Float,
         part: DayPart,
         moonAge: Double,
-        systemRoundsCorners: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+        /** How round to cut the corners, or null when the phone rounds the widget itself. */
+        cornerDp: Int? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null else DEFAULT_CORNER_DP,
     ): SceneImage {
         val fit = SceneFit.of(widthPx, heightPx, density)
         // Launchers don't always tell the exact size. A few pixels more on each side hide a small difference.
         // Phones that need their corners cut can't have them, or the cut would be off screen.
-        val bleed = if (systemRoundsCorners) BLEED else 0
+        val bleed = if (cornerDp == null) BLEED else 0
         val scene = art.compose(fit.scene, part, fit.columns + 2 * bleed, fit.extraTop + bleed, moonAge)
         val picture = if (bleed == 0) scene else Pixels(scene.width, scene.height + bleed).also {
             scene.argb.copyInto(it.argb)
@@ -80,10 +81,10 @@ class SceneRenderer(context: Context) {
             )
         }
         val text = art.textSpace(fit.scene, fit.columns, fit.extraTop)
-        val corner = if (bleed > 0) 0 else (CORNER_DP * density / fit.scale).roundToInt()
+        val corner = ((cornerDp ?: 0) * density / fit.scale).roundToInt()
         return SceneImage(
             bitmap = picture.toBitmap(fit.scale, corner),
-            textColor = readableColor(picture, bleed, text),
+            behindText = behind(picture, bleed, text),
             textRight = text.right.coerceIn(0, fit.columns) * fit.scale,
             textBottom = text.bottom * fit.scale,
             headlineRight = text.headlineRight.coerceIn(0, fit.columns) * fit.scale,
@@ -91,21 +92,15 @@ class SceneRenderer(context: Context) {
         )
     }
 
-    /** Ink or snow, whichever stands out more against the worst pixel behind the text. */
-    private fun readableColor(image: Pixels, bleed: Int, space: SceneArt.TextSpace): Int =
-        listOf(art.color("ink"), art.color("snow")).maxBy { worstContrast(it, image, bleed, space) }
-
     companion object {
         const val BLEED = 4
-        private const val CORNER_DP = 16
+        const val DEFAULT_CORNER_DP = 16
 
-        /** [bleed] is how far the widget's top left corner lies inside [image]. */
-        fun worstContrast(text: Int, image: Pixels, bleed: Int, space: SceneArt.TextSpace): Double {
-            val behind = HashSet<Int>()
+        /** The colours in the text area. [bleed] is how far the widget's top left corner lies inside [image]. */
+        fun behind(image: Pixels, bleed: Int, space: SceneArt.TextSpace): Set<Int> = buildSet {
             for (y in bleed until image.height) for (x in bleed until image.width) {
-                if (space.contains(x - bleed, y - bleed)) behind += image[x, y]
+                if (space.contains(x - bleed, y - bleed)) add(image[x, y])
             }
-            return behind.minOf { ColorUtils.calculateContrast(text, it) }
         }
     }
 }

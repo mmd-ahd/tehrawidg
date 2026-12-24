@@ -10,6 +10,7 @@ import android.text.format.DateFormat
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
+import app.tehrawidg.data.DesignRepository
 import app.tehrawidg.data.PlacesRepository
 import app.tehrawidg.data.WeatherRepository
 import app.tehrawidg.data.settings.SettingsStore
@@ -31,13 +32,16 @@ class WidgetUpdater @Inject constructor(
     @param:ApplicationContext private val context: Context,
     places: PlacesRepository,
     weather: WeatherRepository,
+    designs: DesignRepository,
     settings: SettingsStore,
     private val clock: Clock,
 ) {
     /** Changes on every update, so a widget that is still running looks at the clock again. */
     private val updates = MutableStateFlow(0)
 
-    val snapshots: Flow<WidgetSnapshot> = combine(places.places, weather.weather, settings.settings, updates) { places, weather, settings, _ ->
+    val snapshots: Flow<WidgetSnapshot> = combine(
+        places.places, weather.weather, settings.settings, designs.placed, updates,
+    ) { places, weather, settings, designs, _ ->
         WidgetSnapshot(
             now = clock.instant(),
             phoneZone = ZoneId.systemDefault(),
@@ -45,6 +49,7 @@ class WidgetUpdater @Inject constructor(
             temperatureUnit = settings.temperatureUnit,
             places = places,
             weather = weather,
+            designs = designs,
         )
     }
 

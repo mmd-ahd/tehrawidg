@@ -1,24 +1,30 @@
 package app.tehrawidg.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.data.DesignRepository
+import app.tehrawidg.domain.design.DesignFile
+import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.work.RefreshScheduler
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     val updater: WidgetUpdater
-    val renderer: SceneRenderer
+    val renderer: BackdropRenderer
+    val designs: DesignRepository
     val scheduler: RefreshScheduler
     val scope: CoroutineScope
 
@@ -29,21 +35,35 @@ interface WidgetEntryPoint {
 }
 
 /** Every kind of widget in the app. */
-val WIDGETS: Map<Class<out SceneWidgetReceiver>, SceneWidget> = mapOf(
+val WIDGETS: Map<Class<out TehraWidgetReceiver>, TehraWidget> = mapOf(
     WeatherWidgetReceiver::class.java to WeatherWidget(),
     ClockWidgetReceiver::class.java to ClockWidget(),
 )
 
-class WeatherWidgetReceiver : SceneWidgetReceiver() {
+class WeatherWidgetReceiver : TehraWidgetReceiver() {
     override val glanceAppWidget = WeatherWidget()
 }
 
-class ClockWidgetReceiver : SceneWidgetReceiver() {
+class ClockWidgetReceiver : TehraWidgetReceiver() {
     override val glanceAppWidget = ClockWidget()
 }
 
-abstract class SceneWidgetReceiver : GlanceAppWidgetReceiver() {
+abstract class TehraWidgetReceiver : GlanceAppWidgetReceiver() {
     abstract override val glanceAppWidget: GlanceAppWidget
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        inBackground(context) { it.designs.forget(appWidgetIds.toSet()) }
+    }
+
+    /** On a new phone the launcher gives restored widgets new IDs. Their designs move along. */
+    override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
+        super.onRestored(context, oldWidgetIds, newWidgetIds)
+        inBackground(context) {
+            it.designs.move(oldWidgetIds.zip(newWidgetIds.toList()).toMap())
+            it.updater.updateAll()
+        }
+    }
 
     /** The last widget of this kind is gone. Stops the background refresh unless another kind is still placed. */
     override fun onDisabled(context: Context) {
@@ -56,15 +76,7 @@ abstract class SceneWidgetReceiver : GlanceAppWidgetReceiver() {
 class WidgetEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
-        val entryPoint = WidgetEntryPoint.of(context)
-        val pending = goAsync()
-        entryPoint.scope.launch {
-            try {
-                entryPoint.updater.updateAll()
-            } finally {
-                pending.finish()
-            }
-        }
+        inBackground(context) { it.updater.updateAll() }
     }
 
     companion object {
@@ -78,3 +90,42 @@ class WidgetEventReceiver : BroadcastReceiver() {
         )
     }
 }
+
+/** Lets a broadcast finish its work after [BroadcastReceiver.onReceive] has returned. */
+private fun BroadcastReceiver.inBackground(context: Context, work: suspend (WidgetEntryPoint) -> Unit) {
+    val app = WidgetEntryPoint.of(context)
+    // Null when the receiver is called directly instead of through a broadcast.
+    val pending: BroadcastReceiver.PendingResult? = goAsync()
+    app.scope.launch {
+        try {
+            work(app)
+        } finally {
+            pending?.finish()
+        }
+    }
+}
+
+/** Gives a widget the design it was added with. The launcher sends this once the user has placed it. */
+class WidgetPinnedReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val design = intent.getStringExtra(EXTRA_DESIGN)?.let(DesignFile::decode) ?: return
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        inBackground(context) {
+            // Some launchers open the editor first. What was saved there is newer.
+            if (widgetId !in it.designs.placed.first()) it.designs.place(widgetId, design)
+            it.updater.updateAll()
+        }
+    }
+
+    companion object {
+        const val EXTRA_DESIGN = "app.tehrawidg.DESIGN"
+    }
+}
+
+/** The receiver Android knows a kind of widget by. */
+val WidgetKind.receiver: Class<out TehraWidgetReceiver>
+    get() = when (this) {
+        WidgetKind.WEATHER -> WeatherWidgetReceiver::class.java
+        WidgetKind.CLOCK -> ClockWidgetReceiver::class.java
+    }
