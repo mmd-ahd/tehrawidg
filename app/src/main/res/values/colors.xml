@@ -11,4 +11,6 @@
     <!-- The soft edge of text on a see-through widget. -->
     <color name="halo_dark">#12141F</color>
     <color name="halo_light">#F4F7F5</color>
+    <!-- The opposite of wallpaper_text. -->
+    <color name="halo_wallpaper">#12141F</color>
 </resources>

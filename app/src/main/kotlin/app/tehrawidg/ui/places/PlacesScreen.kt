@@ -83,6 +83,7 @@ import app.tehrawidg.R
 import app.tehrawidg.domain.AqiLevel
 import app.tehrawidg.domain.Place
 import app.tehrawidg.domain.TemperatureUnit
+import app.tehrawidg.domain.WindUnit
 import app.tehrawidg.domain.WeatherException
 import app.tehrawidg.ui.common.EmptyCat
 import app.tehrawidg.ui.theme.PixelCorners
@@ -226,6 +227,7 @@ fun PlacesScreen(
                         row = row,
                         now = state.now,
                         unit = state.unit,
+                        windUnit = state.windUnit,
                         is24Hour = is24Hour,
                         canMoveUp = index > 0,
                         canMoveDown = index < state.rows.lastIndex,
@@ -286,6 +288,7 @@ private fun PlaceCard(
     row: PlaceRow,
     now: Instant,
     unit: TemperatureUnit,
+    windUnit: WindUnit,
     is24Hour: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -327,6 +330,12 @@ private fun PlaceCard(
                             row.reading.feelsLike?.let {
                                 Text(
                                     stringResource(R.string.feels_like, temperature(it, unit)),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            row.reading.windSpeed?.let {
+                                Text(
+                                    stringResource(R.string.wind, windSpeed(LocalContext.current, it, windUnit)),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }

@@ -9,13 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import app.tehrawidg.data.settings.SettingsStore
 import app.tehrawidg.domain.design.WidgetKind
 import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.ui.common.LocalPreviews
 import app.tehrawidg.ui.common.Previews
 import app.tehrawidg.ui.editor.EditorKey
 import app.tehrawidg.ui.editor.EditorRoute
-import app.tehrawidg.ui.theme.TehraTheme
+import app.tehrawidg.ui.theme.ChosenTheme
 import app.tehrawidg.widget.receiver
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -27,6 +28,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ConfigureActivity : ComponentActivity() {
     @Inject lateinit var renderer: BackdropRenderer
+    @Inject lateinit var settings: SettingsStore
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -47,7 +49,7 @@ class ConfigureActivity : ComponentActivity() {
         val previews = Previews(renderer)
         setContent {
             CompositionLocalProvider(LocalPreviews provides previews) {
-                TehraTheme {
+                ChosenTheme(settings) {
                     EditorRoute(EditorKey(kind, widgetId = widgetId), onClose = ::finish, onWidgetSaved = {
                         setResult(Activity.RESULT_OK, result)
                         finish()

@@ -16,11 +16,15 @@ import kotlinx.coroutines.flow.map
 import java.time.Duration
 import java.time.Instant
 
+/** How the app's own screens look. Placed widgets always follow the phone. */
+enum class Theme { SYSTEM, LIGHT, DARK }
+
 data class Settings(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     val windUnit: WindUnit = WindUnit.KMH,
     /** 30 or 60 minutes. */
     val refreshEvery: Duration = Duration.ofMinutes(60),
+    val theme: Theme = Theme.SYSTEM,
 )
 
 class SettingsStore(private val store: DataStore<Preferences>) {
@@ -32,6 +36,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             it[TEMPERATURE] = new.temperatureUnit.name
             it[WIND] = new.windUnit.name
             it[REFRESH_MINUTES] = new.refreshEvery.toMinutes().toInt()
+            it[THEME] = new.theme.name
         }
     }
 
@@ -41,6 +46,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             temperatureUnit = enumOr(prefs[TEMPERATURE], default.temperatureUnit),
             windUnit = enumOr(prefs[WIND], default.windUnit),
             refreshEvery = prefs[REFRESH_MINUTES]?.let { Duration.ofMinutes(it.coerceIn(30, 60).toLong()) } ?: default.refreshEvery,
+            theme = enumOr(prefs[THEME], default.theme),
         )
     }
 
@@ -68,6 +74,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val TEMPERATURE = stringPreferencesKey("temperature_unit")
         val WIND = stringPreferencesKey("wind_unit")
         val REFRESH_MINUTES = intPreferencesKey("refresh_minutes")
+        val THEME = stringPreferencesKey("theme")
         val BLOCKED_UNTIL = longPreferencesKey("weather_blocked_until")
         val STARTED = booleanPreferencesKey("started")
     }

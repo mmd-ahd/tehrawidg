@@ -2,10 +2,11 @@ package app.tehrawidg.widget
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.text.SpannableString
 import android.text.Spanned
@@ -16,6 +17,7 @@ import android.view.Gravity
 import android.widget.RemoteViews
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import app.tehrawidg.R
 import app.tehrawidg.domain.design.Align
@@ -68,6 +70,9 @@ class TextArea private constructor(
 
     /** How much larger or smaller the user wants the text. */
     val factor get() = design.textSize.factor
+
+    /** How much larger rows and columns get for a user with a large font. There are fewer of them then. */
+    val grow get() = fontScale.coerceIn(1f, 1.6f)
 
     /** 12 sp grows with the area and the user's font size, but never past what [lines] lines leave room for. */
     fun lineSize(lines: Int, within: Float = height): Float =
@@ -128,23 +133,60 @@ class TextArea private constructor(
     /** Whole layers on top of each other, such as a heading and the rows on a plate. */
     fun stack(vararg layers: RemoteViews?): RemoteViews = group(R.layout.widget_stack, layers.toList(), gravity = null)
 
-    /** A picture made for its exact size. */
-    fun icon(bitmap: Bitmap): RemoteViews = RemoteViews(context.packageName, R.layout.widget_icon).apply {
-        setImageViewBitmap(R.id.line, bitmap.also { it.density = context.resources.displayMetrics.densityDpi })
+    /** The colours of text at one moment, for pictures drawn to match it. */
+    class Ink(val color: Int, val halo: Int?) {
+        /** Dark text means a light background. */
+        val isOnLight: Boolean get() = Contrast.of(color, Swatch.SNOW.color) > Contrast.of(color, Swatch.INK.color)
     }
+
+    private fun ink(from: Context) = Ink(
+        color = when (tone) {
+            is Tone.Fixed -> tone.color
+            is Tone.Following -> from.getColor(tone.color)
+        },
+        halo = when (halo) {
+            Backdrop.Halo.NONE -> null
+            Backdrop.Halo.DARK -> Swatch.INK.color
+            Backdrop.Halo.LIGHT -> Swatch.SNOW.color
+            Backdrop.Halo.FOLLOWING -> from.getColor(R.color.halo_wallpaper)
+        },
+    )
+
+    /**
+     * Puts a picture made for its exact size on [views]. Where the text follows dark mode the launcher gets one picture
+     * for each mode, because it changes the mode without asking the app.
+     */
+    private fun put(views: RemoteViews, draw: (Ink) -> Bitmap) {
+        fun drawn(from: Context) = draw(ink(from)).also { it.density = context.resources.displayMetrics.densityDpi }
+        if (tone is Tone.Following && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            fun mode(night: Int) = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+                uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
+            })
+            views.setIcon(
+                R.id.line, "setImageIcon",
+                Icon.createWithBitmap(drawn(mode(Configuration.UI_MODE_NIGHT_NO))), Icon.createWithBitmap(drawn(mode(Configuration.UI_MODE_NIGHT_YES))),
+            )
+        } else {
+            views.setImageViewBitmap(R.id.line, drawn(context))
+        }
+    }
+
+    /** A picture made for its exact size. */
+    fun icon(draw: (Ink) -> Bitmap): RemoteViews = RemoteViews(context.packageName, R.layout.widget_icon).apply { put(this, draw) }
 
     /** A weather symbol, as high as [size] or a little less. */
     fun symbol(symbols: SymbolRenderer, symbol: Symbol, size: Float): RemoteViews {
         // The same picture is shared, because Android limits the memory of a widget's pictures.
-        val bitmap = drawnSymbols.getOrPut(symbol to px(size)) {
-            symbols.draw(symbol, design.icons, px(size), color, edge = haloColor, onLight = isOnLight)
+        return icon { ink ->
+            drawnSymbols.getOrPut(Triple(symbol, px(size), ink.color)) {
+                symbols.draw(symbol, design.icons, px(size), ink.color, edge = ink.halo, onLight = ink.isOnLight)
+            }
         }
-        return icon(bitmap)
     }
 
     /** Hands that Android moves by itself, as large as the area allows. */
     fun analog(): RemoteViews {
-        val layout = if (isOnLight) R.layout.widget_analog_dark else R.layout.widget_analog_light
+        val layout = if (ink(context).isOnLight) R.layout.widget_analog_dark else R.layout.widget_analog_light
         return RemoteViews(context.packageName, layout).apply {
             setViewPadding(R.id.content, px(margins.left), px(margins.top), px(margins.widgetWidth - margins.left - width), px(margins.bottom))
             // Older phones keep ink or snow, because only Android 12 and later can colour the hands.
@@ -157,23 +199,6 @@ class TextArea private constructor(
         }
     }
 
-    /** The colour of the text at this moment, for pictures. */
-    val color: Int
-        get() = when (tone) {
-            is Tone.Fixed -> tone.color
-            is Tone.Following -> context.getColor(tone.color)
-        }
-
-    private val haloColor: Int?
-        get() = when (halo) {
-            Backdrop.Halo.NONE -> null
-            Backdrop.Halo.DARK -> Swatch.INK.color
-            Backdrop.Halo.LIGHT -> Swatch.SNOW.color
-        }
-
-    /** Dark text means a light background. */
-    val isOnLight: Boolean get() = Contrast.of(color, Swatch.SNOW.color) > Contrast.of(color, Swatch.INK.color)
-
     /** [spoken] is what TalkBack says for text that is shortened or made of signs. */
     fun line(text: String, size: Float, bold: Boolean = false, spoken: String = text): RemoteViews {
         if (design.face == Face.PIXEL) return drawn(text, size, spoken)
@@ -181,6 +206,7 @@ class TextArea private constructor(
             Backdrop.Halo.NONE -> if (bold) R.layout.widget_line_bold else R.layout.widget_line
             Backdrop.Halo.DARK -> if (bold) R.layout.widget_line_bold_dark else R.layout.widget_line_dark
             Backdrop.Halo.LIGHT -> if (bold) R.layout.widget_line_bold_light else R.layout.widget_line_light
+            Backdrop.Halo.FOLLOWING -> if (bold) R.layout.widget_line_bold_following else R.layout.widget_line_following
         }
         return styled(layout, size).apply {
             setTextViewText(R.id.line, withFace(text))
@@ -194,6 +220,7 @@ class TextArea private constructor(
             Backdrop.Halo.NONE -> R.layout.widget_clock
             Backdrop.Halo.DARK -> R.layout.widget_clock_dark
             Backdrop.Halo.LIGHT -> R.layout.widget_clock_light
+            Backdrop.Halo.FOLLOWING -> R.layout.widget_clock_following
         }
         return styled(layout, size).apply {
             setCharSequence(R.id.line, "setFormat12Hour", withFace(if (design.hours == Hours.H24) H24 else H12))
@@ -226,22 +253,20 @@ class TextArea private constructor(
         }
         val edge = if (halo == Backdrop.Halo.NONE) 0f else 2 * density
         val metrics = paint.fontMetrics
-        val bitmap = createBitmap(
-            ceil(paint.measureText(text) + 2 * edge).toInt().coerceIn(1, px(margins.widgetWidth).coerceAtLeast(1)),
-            ceil(size * density * LINE_HEIGHT).toInt().coerceAtLeast(1),
-            Bitmap.Config.ARGB_8888,
-        )
-        bitmap.density = context.resources.displayMetrics.densityDpi
-        val baseline = (bitmap.height - metrics.ascent - metrics.descent) / 2
-        val canvas = Canvas(bitmap)
-        if (edge > 0) {
-            paint.color = context.getColor(if (halo == Backdrop.Halo.DARK) R.color.halo_dark else R.color.halo_light)
-            for (dx in -1..1) for (dy in -1..1) canvas.drawText(text, edge + dx * edge / 2, baseline + dy * edge / 2, paint)
-        }
-        paint.color = color
-        canvas.drawText(text, edge, baseline, paint)
+        val width = ceil(paint.measureText(text) + 2 * edge).toInt().coerceIn(1, px(margins.widgetWidth).coerceAtLeast(1))
+        val height = ceil(size * density * LINE_HEIGHT).toInt().coerceAtLeast(1)
+        val baseline = (height - metrics.ascent - metrics.descent) / 2
         return RemoteViews(context.packageName, R.layout.widget_pixel_line).apply {
-            setImageViewBitmap(R.id.line, bitmap)
+            put(this) { ink ->
+                createBitmap(width, height).applyCanvas {
+                    if (ink.halo != null) {
+                        paint.color = ink.halo
+                        for (dx in -1..1) for (dy in -1..1) drawText(text, edge + dx * edge / 2, baseline + dy * edge / 2, paint)
+                    }
+                    paint.color = ink.color
+                    drawText(text, edge, baseline, paint)
+                }
+            }
             setContentDescription(R.id.line, spoken)
         }
     }
@@ -263,7 +288,7 @@ class TextArea private constructor(
 
     fun px(dp: Float) = (dp * density).roundToInt()
 
-    private val drawnSymbols = mutableMapOf<Pair<Symbol, Int>, Bitmap>()
+    private val drawnSymbols = mutableMapOf<Triple<Symbol, Int, Int>, Bitmap>()
 
     companion object {
         /** Height of a line of the system font as a share of its size, with a little to spare. */

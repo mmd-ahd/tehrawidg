@@ -48,8 +48,8 @@ class HourlyWidget : TehraWidget(WidgetKind.HOURLY) {
         val description = (listOf(text.description) + hours.take(MOST).map { it.description }).joinToString(". ")
         Frame(renderer, snapshot, design, snapshot.weatherLight, description, Sheet.LIST) { room ->
             val (top, rows) = room.halves(room.area.headingHeight())
-            val fits = (rows.width / CELL_WIDTH).toInt().coerceIn(FEWEST, MOST)
-            val lines = if (rows.height >= TWO_ROWS_FROM && fits * 2 <= hours.size) 2 else 1
+            val fits = (rows.width / CELL_WIDTH / rows.grow).toInt().coerceIn(FEWEST, MOST)
+            val lines = if (rows.height >= TWO_ROWS_FROM * rows.grow && fits * 2 <= hours.size) 2 else 1
             // A small widget skips hours, so that it still looks at least six hours ahead.
             val step = if (fits * lines < MOST / 2) 2 else 1
             val picked = hours.filterIndexed { i, _ -> i % step == 0 }.take(minOf(fits * lines, MOST)).map { it.cell }
@@ -101,8 +101,8 @@ class DailyWidget : TehraWidget(WidgetKind.DAILY) {
         val description = (listOf(text.description) + days.map { it.description }).joinToString(". ")
         Frame(renderer, snapshot, design, snapshot.weatherLight, description, Sheet.LIST) { room ->
             val (top, rows) = room.halves(room.area.headingHeight())
-            val across = (rows.width / CELL_WIDTH).toInt()
-            val down = (rows.height / ROW_HEIGHT).toInt()
+            val across = (rows.width / CELL_WIDTH / rows.grow).toInt()
+            val down = (rows.height / ROW_HEIGHT / rows.grow).toInt()
             val list = if (across < FULL && down > across || down >= FULL) rows.days(days.take(down.coerceIn(FEWEST, days.size)))
             else rows.columns(days.take(across.coerceIn(FEWEST, days.size)).map { it.cell })
             rows.stack(top.now(text, design), list)
@@ -113,7 +113,7 @@ class DailyWidget : TehraWidget(WidgetKind.DAILY) {
     private fun TextArea.days(days: List<Part>): RemoteViews {
         val cells = days.map { it.cell }
         val tall = height / cells.size - pixel
-        val most = minOf(LINE * factor * (tall / ROW_HEIGHT).coerceIn(1f, 1.4f), tall / TextArea.LINE_HEIGHT)
+        val most = minOf(LINE * factor * (tall / ROW_HEIGHT).coerceIn(1f, maxOf(1.4f, grow)), tall / TextArea.LINE_HEIGHT)
 
         class Plan(val rain: Boolean, val picture: Boolean, val low: Boolean) {
             private val columns = 2 + listOf(rain, picture, low).count { it }

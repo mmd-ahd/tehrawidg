@@ -154,6 +154,26 @@ Choices made in Phase 5:
 - The bazaar and Golestan Palace are drawn as they stood before the damage of March 2026.
 - Very wide widgets continue the scenery as a mirror image.
 
+### Learned in Phase 6
+
+- Google's accessibility checker skips Compose content under Robolectric and passes everything. The checks are our own now (`AccessibilityProblems.kt`), and a test plants faults to prove they are found. See `docs/ACCESSIBILITY.md`.
+- Compose already enlarges small touch targets to 48 dp. The real fault to look for is two targets that reach into each other.
+- An app with active widgets is only spared Android's *restricted* bucket. In the *rare* bucket jobs get 10 minutes a day and no network, so late updates have to be expected and explained.
+- Under the Android 17 picture limit the largest widget uses 47 to 61% on every grid in `HomeGridTest`. The grids are calculated, not measured on Galaxy phones.
+- With a large font, tables show fewer hours or days in larger text.
+- A picture drawn for light mode stays light when the phone turns dark, unless both versions are sent. Text drawn as a picture now brings a day and a night version, and the launcher switches between them.
+- Every test activity that stays open keeps its pictures. The widget tests grew to 5 GB per process that way and took the whole desktop session down with them. They close old activities now, and builds run in a memory-limited group.
+- When the screen of the emulator was switched to tablet size, the Pixel launcher changed its grid and deleted the widgets that no longer fitted. The app can't prevent that, and a deleted widget's design is gone unless it was saved.
+- Measured on the Android 17 emulator, which draws in software, so only good for comparison: cold start 0.3 s, with or without the baseline profile (302 and 295 ms, 12 starts each); 63 MB in use; the moving scene takes about 10% of one processor core and stops in the background.
+
+Choices made in Phase 6:
+
+- Wind units, the light or dark theme, "Place again" after a phone change and the moving scene in the app were in the brief and still missing. They are in now.
+- The guide about late updates shows once, after two updates in two weeks came more than 13 hours late while the phone was in use. Closing it closes it for good.
+- Only places shown on a widget are refreshed in the background, and a widget is only redrawn when it would look different.
+- `tools/baseline_profile.sh` records what the app needs at start, so Android compiles it at installation. The project has no benchmark module, because that would add a second app to build.
+- One UI itself is not tested. `docs/ONE_UI_CHECKLIST.md` has the steps and an empty results table.
+
 ## 5. Design tokens
 
 Named after the palette. Light theme is a clear Tehran morning, dark theme the city at night.

@@ -17,6 +17,7 @@ import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.render.Symbol
 import app.tehrawidg.ui.places.label
 import app.tehrawidg.ui.places.temperature
+import app.tehrawidg.ui.places.windSpeed
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -25,7 +26,8 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
     @Composable
     override fun Show(snapshot: WidgetSnapshot, design: WidgetDesign, renderer: BackdropRenderer) {
         val text = WeatherText.of(LocalContext.current.inEnglish(), snapshot)
-        Frame(renderer, snapshot, design, snapshot.weatherLight, text.description) { room ->
+        val description = if (design.shows(Element.WIND) && text.wind != null) "${text.description}. ${text.wind}" else text.description
+        Frame(renderer, snapshot, design, snapshot.weatherLight, description) { room ->
             val area = room.area
             when {
                 text.temperature == null -> area.message(text.place, text.condition)
@@ -50,6 +52,7 @@ class WeatherWidget : TehraWidget(WidgetKind.WEATHER) {
             Element.PLACE -> Line(text.place, bold = true)
             Element.RANGE -> text.range?.let { range -> Line(range, bold = false) }
             Element.CONDITION -> Line(if (short) text.shortCondition else text.condition, bold = short)
+            Element.WIND -> text.wind?.let { wind -> Line(wind, bold = false) }
             Element.AGE -> Line(if (short) text.shortAge else text.age, bold = false)
             else -> null
         }
@@ -161,6 +164,8 @@ data class WeatherText(
     val condition: String,
     val shortCondition: String,
     val range: String?,
+    /** Null once the measured value is old, because the hourly forecast has no wind. */
+    val wind: String?,
     val age: String,
     val shortAge: String,
     val description: String,
@@ -192,6 +197,7 @@ data class WeatherText(
                 condition = conditionLine,
                 shortCondition = condition ?: place,
                 range = day?.let { context.getString(R.string.widget_range, degrees(it.high), degrees(it.low)) },
+                wind = reading.windSpeed?.let { context.getString(R.string.wind, windSpeed(context, it, snapshot.windUnit)) },
                 age = age,
                 shortAge = updated,
                 description = listOfNotNull(
@@ -206,7 +212,7 @@ data class WeatherText(
 
         private fun message(title: String, body: String) = WeatherText(
             temperature = null, place = title, condition = body, shortCondition = body,
-            range = null, age = "", shortAge = "", description = "$title. $body",
+            range = null, wind = null, age = "", shortAge = "", description = "$title. $body",
         )
     }
 }

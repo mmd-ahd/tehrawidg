@@ -34,11 +34,16 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.GregorianCalendar
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+
+/** How many widgets a test can look at side by side. */
+private const val OPEN = 6
 
 /** Draws the real widget: Glance makes the RemoteViews and Android inflates them, as a launcher would. */
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
@@ -50,6 +55,14 @@ abstract class WidgetTest {
     protected val small = DpSize(172.dp, 200.dp)
     protected val medium = DpSize(360.dp, 200.dp)
     protected val large = DpSize(360.dp, 420.dp)
+
+    /** The activities that show the last few widgets. One that stays open keeps all its pictures in memory. */
+    private val open = ArrayDeque<ActivityController<ComponentActivity>>()
+    private val renderers = mutableMapOf<Context, BackdropRenderer>()
+
+    @After
+    fun closeAll() = open.forEach { it.close() }
+
     protected val sizes = mapOf("small" to small, "medium" to medium, "large" to large)
 
     protected fun widget(kind: WidgetKind) = WIDGETS.values.single { it.kind == kind }
@@ -74,14 +87,15 @@ abstract class WidgetTest {
         rightToLeft: Boolean = false,
         design: WidgetDesign = WidgetDesign(widget.kind),
     ): View {
-        val renderer = BackdropRenderer(context, SceneRenderer(context), PhotoStore(context, Clock.systemUTC()))
+        val renderer = renderers.getOrPut(context) { BackdropRenderer(context, SceneRenderer(context), PhotoStore(context, Clock.systemUTC())) }
         val views = GlanceRemoteViews().compose(context, size) { widget.Content(snapshot, design, renderer) }.remoteViews
         return place(views, size, context, rightToLeft)
     }
 
     /** Puts [views] on a home screen that gives them this [size]. */
     protected fun place(views: RemoteViews, size: DpSize, context: Context = base, rightToLeft: Boolean = false): View {
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        if (open.size == OPEN) open.removeFirst().close()
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().also { open += it }.get()
         val parent = FrameLayout(activity)
         val pixels = { dp: Float -> (dp * context.resources.displayMetrics.density).toInt() }
         if (rightToLeft) {
@@ -113,7 +127,8 @@ abstract class WidgetTest {
 
     /** Text has room and isn't shortened, and everything lies inside the widget. */
     protected fun View.checkRoom(what: String) {
-        val density = resources.displayMetrics.density
+        // The widget may be drawn for another screen than the one the test runs on.
+        val density = texts().firstOrNull()?.resources?.displayMetrics?.density ?: 1f
         val drawn = all().filterIsInstance<ImageView>().filter { it.contentDescription != null }.toList()
         for (text in texts()) {
             assertTrue("$what: '${text.text}' has no room, ${text.layout.height} in ${text.height}, all ${texts().map { it.textSize to it.layout.height }.toList()} of $height", text.height > 0 && text.layout.height <= text.height + 1)

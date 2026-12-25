@@ -82,8 +82,10 @@ class FakeDeviceLocation(var result: DeviceLocation.Result) : DeviceLocation {
     override suspend fun find() = result
 }
 
-fun settingsStore(folder: TemporaryFolder, scope: CoroutineScope) =
-    SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.root.resolve("settings.preferences_pb") })
+fun preferences(folder: TemporaryFolder, scope: CoroutineScope) =
+    PreferenceDataStoreFactory.create(scope = scope) { folder.root.resolve("settings.preferences_pb") }
+
+fun settingsStore(folder: TemporaryFolder, scope: CoroutineScope) = SettingsStore(preferences(folder, scope))
 
 /** Draws in the app's screens at once, on the test's own thread. */
 fun previews(): Previews {

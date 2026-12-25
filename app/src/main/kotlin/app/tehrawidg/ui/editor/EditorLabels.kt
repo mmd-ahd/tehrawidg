@@ -17,6 +17,8 @@ import app.tehrawidg.domain.design.TextSize
 import app.tehrawidg.domain.design.UnitChoice
 import app.tehrawidg.domain.design.Vertical
 import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.domain.design.WindChoice
+import app.tehrawidg.ui.places.label
 
 @get:StringRes
 val WidgetKind.label: Int
@@ -102,6 +104,10 @@ val UnitChoice.label: Int
     }
 
 @get:StringRes
+val WindChoice.label: Int
+    get() = unit?.label ?: R.string.unit_app
+
+@get:StringRes
 val Hours.label: Int
     get() = when (this) {
         Hours.PHONE -> R.string.hours_phone
@@ -131,6 +137,7 @@ val Element.label: Int
         Element.SUN -> R.string.line_sun
         Element.DAYLIGHT -> R.string.line_daylight
         Element.MOON -> R.string.line_moon
+        Element.WIND -> R.string.line_wind
     }
 
 /** Null for corners with a size, which is shown as a number. */

@@ -2,7 +2,7 @@
 
 Android home-screen widgets for weather, clock and date, with original pixel art of Tehran that follows the real time and weather. Free, no ads, no account, no tracking. English only.
 
-Status: Phase 5 of 7. All ten widgets and all eight places work. The app has run on an Android 17 emulator, not on a real phone or on One UI. The plan is in [docs/PLAN.md](docs/PLAN.md).
+Status: Phase 6 of 7. All ten widgets and all eight places work, and accessibility, battery use and speed have been gone over. The app has run on an Android 17 emulator, not on a real phone or on One UI. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ![The eight places](docs/screenshots/phase5-places.png)
 
@@ -34,6 +34,10 @@ Needs JDK 21 and the Android SDK with platform 37.2 and build tools 37.0.0. Put 
 ./gradlew lintDebug                # warnings are errors
 ```
 
+The tests draw many large pictures. With three test processes the build needs about 7.5 GB of memory; lower `maxParallelForks` in `app/build.gradle.kts` on a smaller computer.
+
+After larger changes, `tools/baseline_profile.sh` records which code the app needs at start, so that Android compiles it at installation. It needs an emulator or phone; the steps are at the top of the script.
+
 ## How it is put together
 
 ```
@@ -58,6 +62,9 @@ di/        Hilt
 - Rows of text on a scene stand on a plate: over the street in low widgets, in the sky in tall ones. The sun or moon is left out where it would shine through.
 - Launchers don't tell how large they show a preview, so previews have extra art around them and their text keeps the size it was drawn for.
 - Text colour is checked against the pixels behind it. Below 4.5:1 the text gets lighter or darker, or gets an outline, or the photo is calmed down.
+- With a large font, tables show fewer hours or days in larger text.
+- The app notes when Android last let it run. After two late updates in two weeks it shows one guide about battery settings, which can be closed for good. Everything that is only for Samsung phones is in `platform/Samsung.kt`.
+- After a move to a new phone, widgets that didn't come back are listed in My widgets under "From your old phone", with their designs.
 - To change the weather service, write another `WeatherProvider`. Nothing else knows about Open-Meteo.
 
 ## Design files
@@ -65,7 +72,7 @@ di/        Hilt
 "Export to a file" in My widgets writes a design as a small JSON file, and "Import" reads one.
 
 ```json
-{ "tehrawidg": 2, "name": "Sunny", "design": { "kind": "weather", "background": { "type": "solid", "color": -2131 } } }
+{ "tehrawidg": 3, "name": "Sunny", "design": { "kind": "weather", "background": { "type": "solid", "color": -2131 } } }
 ```
 
 `tehrawidg` is the format version; a file from a newer version is refused with a message. Anything left out gets its default. A photo and the chosen city stay on the phone and are not in the file.
@@ -81,6 +88,10 @@ tools/export_app.py                            # the pictures the app's own draw
 tools/picker_previews.py                       # widget picker pictures, from the recorded screenshots
 tools/export_icon.py                           # launcher icon from the tower sprite
 ```
+
+## Accessibility and Samsung phones
+
+[docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) says what is checked and what isn't. [docs/ONE_UI_CHECKLIST.md](docs/ONE_UI_CHECKLIST.md) has the steps for testing on a Galaxy phone; nobody has done that yet.
 
 ## Privacy
 

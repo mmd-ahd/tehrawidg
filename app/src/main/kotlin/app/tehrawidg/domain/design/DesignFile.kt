@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Reads and writes designs, both in the app's own storage and in files the user exports. */
 object DesignFile {
     /** Raise this when an older app could no longer read the format correctly. */
-    const val SCHEMA = 2
+    const val SCHEMA = 3
     const val MAX_NAME = 40
 
     /** Far more than any design needs. Stops a wrong file from filling the memory. */

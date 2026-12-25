@@ -39,7 +39,7 @@ abstract class RoomTest(private val kinds: List<WidgetKind>) : WidgetTest() {
             val context = base.createConfigurationContext(Configuration().apply { fontScale = scale })
             for (kind in kinds) for (reversed in listOf(false, true)) for (size in room.values) for (preset in Preset.entries.filter { it.suits(kind) }) {
                 if (turn++ % 5 != 0) continue // Every preset meets every size over all kinds, fonts and orders.
-                val design = preset.design(kind).let { if (reversed) it.copy(layout = it.layout.reversed(), textSize = TextSize.LARGE, padding = 28, border = Border.THICK) else it }
+                val design = preset.design(kind).let { if (reversed) it.copy(layout = it.layout.reversed().map { slot -> slot.copy(visible = true) }, textSize = TextSize.LARGE, padding = 28, border = Border.THICK) else it }
                 val view = view(widget(kind), at("12:00").fresh(), size, context, design = design)
                 val what = "$preset $kind $size, font $scale, reversed $reversed: ${view.words()}"
                 if (kind in DATED && view.said().none { "11:48 AM" in it }) problems += "$what has no age"

@@ -1,6 +1,7 @@
 package app.tehrawidg.domain.design
 
 import app.tehrawidg.domain.TemperatureUnit
+import app.tehrawidg.domain.WindUnit
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -31,6 +32,7 @@ data class WidgetDesign(
     val opacity: Int = 100,
     val unit: UnitChoice = UnitChoice.APP,
     val hours: Hours = Hours.PHONE,
+    val wind: WindChoice = WindChoice.APP,
     val icons: IconStyle = IconStyle.PIXEL,
     /** The cities of a world clock, in order. */
     val cities: List<City> = if (kind == WidgetKind.WORLD) City.FIRST_CHOICE else emptyList(),
@@ -76,7 +78,7 @@ private fun opaque(color: Int) = color or 0xFF000000.toInt()
 @Serializable
 enum class WidgetKind(val elements: List<Element>, val optional: Set<Element> = emptySet()) {
     @SerialName("weather")
-    WEATHER(listOf(Element.TEMPERATURE, Element.PLACE, Element.RANGE, Element.CONDITION, Element.AGE, Element.ICON), setOf(Element.ICON)),
+    WEATHER(listOf(Element.TEMPERATURE, Element.PLACE, Element.RANGE, Element.CONDITION, Element.AGE, Element.ICON, Element.WIND), setOf(Element.ICON, Element.WIND)),
 
     @SerialName("clock")
     CLOCK(listOf(Element.TIME, Element.JALALI, Element.GREGORIAN)),
@@ -140,6 +142,7 @@ enum class Element {
     @SerialName("sun") SUN,
     @SerialName("daylight") DAYLIGHT,
     @SerialName("moon") MOON,
+    @SerialName("wind") WIND,
 }
 
 @Serializable
@@ -300,6 +303,14 @@ enum class UnitChoice(val unit: TemperatureUnit?) {
     @SerialName("app") APP(null),
     @SerialName("celsius") CELSIUS(TemperatureUnit.CELSIUS),
     @SerialName("fahrenheit") FAHRENHEIT(TemperatureUnit.FAHRENHEIT),
+}
+
+@Serializable
+enum class WindChoice(val unit: WindUnit?) {
+    @SerialName("app") APP(null),
+    @SerialName("kmh") KMH(WindUnit.KMH),
+    @SerialName("ms") MS(WindUnit.MS),
+    @SerialName("mph") MPH(WindUnit.MPH),
 }
 
 @Serializable

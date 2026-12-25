@@ -53,6 +53,7 @@ import app.tehrawidg.ui.editor.NameDialog
 import app.tehrawidg.ui.editor.label
 import app.tehrawidg.ui.gallery.CardGrid
 import app.tehrawidg.ui.gallery.DesignCard
+import app.tehrawidg.ui.gallery.DesignCardType
 
 @Composable
 fun MineRoute(onEdit: (EditorKey) -> Unit, onOpenGallery: () -> Unit, viewModel: MineViewModel = hiltViewModel()) {
@@ -80,6 +81,11 @@ fun MineRoute(onEdit: (EditorKey) -> Unit, onOpenGallery: () -> Unit, viewModel:
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.design)
                 }
+                is MineEvent.Dropped -> {
+                    val name = resources.getString(event.widget.design.kind.label)
+                    val result = snackbar.showSnackbar(resources.getString(R.string.removed_place, name), resources.getString(R.string.undo), duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDrop(event.widget)
+                }
             }
         }
     }
@@ -94,6 +100,8 @@ fun MineRoute(onEdit: (EditorKey) -> Unit, onOpenGallery: () -> Unit, viewModel:
             onDuplicate = { design -> viewModel.duplicate(design, resources.getString(R.string.copy_name, design.name)) },
             onRename = viewModel::rename,
             onDelete = viewModel::delete,
+            onPlaceAgain = viewModel::placeAgain,
+            onDrop = viewModel::drop,
         )
     }
 }
@@ -111,6 +119,8 @@ fun MineScreen(
     onDuplicate: (SavedDesign) -> Unit,
     onRename: (SavedDesign, String) -> Unit,
     onDelete: (SavedDesign) -> Unit,
+    onPlaceAgain: (PlacedWidget) -> Unit,
+    onDrop: (PlacedWidget) -> Unit,
 ) {
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing, snackbarHost = { SnackbarHost(snackbar) }) { insets ->
@@ -126,7 +136,7 @@ fun MineScreen(
                 }
                 line("open gallery") { Box { SideButton(stringResource(R.string.open_gallery), onOpenGallery) } }
             }
-            items(state.placed, key = { "widget ${it.id}" }) { widget ->
+            items(state.placed, key = { "widget ${it.id}" }, contentType = { DesignCardType }) { widget ->
                 val kind = widget.design.kind
                 val place = state.snapshot.forDesign(widget.design).place?.name
                 DesignCard(
@@ -136,17 +146,32 @@ fun MineScreen(
                     onClick = { onEdit(EditorKey(kind, widgetId = widget.id)) },
                 )
             }
+            if (state.lost.isNotEmpty()) line("lost") {
+                Column {
+                    Section(stringResource(R.string.mine_lost))
+                    Note(stringResource(R.string.mine_lost_note))
+                }
+            }
+            items(state.lost, key = { "lost ${it.id}" }, contentType = { DesignCardType }) { widget ->
+                val name = stringResource(widget.design.kind.label)
+                DesignCard(widget.design, state.snapshot, name, stringResource(R.string.place_again), { onPlaceAgain(widget) }, Modifier.animateItem()) {
+                    Menu(name, R.string.place_again to { onPlaceAgain(widget) }, R.string.remove to { onDrop(widget) })
+                }
+            }
             line("saved") {
                 Section(stringResource(R.string.mine_saved)) { TextButton(onImport) { Text(stringResource(R.string.import_design)) } }
             }
             if (state.saved.isEmpty()) line("saved empty") { Note(stringResource(R.string.mine_saved_empty)) }
-            items(state.saved, key = { it.id }) { saved ->
+            items(state.saved, key = { it.id }, contentType = { DesignCardType }) { saved ->
                 DesignCard(
                     saved.design, state.snapshot, saved.name, stringResource(saved.design.kind.label),
                     onClick = { onEdit(EditorKey(saved.design.kind, savedId = saved.id)) },
                     modifier = Modifier.animateItem(),
                 ) {
-                    DesignMenu(saved.name, { onDuplicate(saved) }, { renaming = saved.id }, { onExport(saved) }, { onDelete(saved) })
+                    Menu(
+                        saved.name, R.string.duplicate to { onDuplicate(saved) }, R.string.rename to { renaming = saved.id },
+                        R.string.export to { onExport(saved) }, R.string.delete to { onDelete(saved) },
+                    )
                 }
             }
         }
@@ -165,12 +190,12 @@ private fun Section(title: String, action: @Composable () -> Unit = {}) = Row(Mo
 }
 
 @Composable
-private fun DesignMenu(name: String, onDuplicate: () -> Unit, onRename: () -> Unit, onExport: () -> Unit, onDelete: () -> Unit) {
+private fun Menu(name: String, vararg actions: Pair<Int, () -> Unit>) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton({ open = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.place_options, name)) }
         DropdownMenu(open, { open = false }) {
-            for ((text, action) in listOf(R.string.duplicate to onDuplicate, R.string.rename to onRename, R.string.export to onExport, R.string.delete to onDelete)) {
+            for ((text, action) in actions) {
                 DropdownMenuItem({ Text(stringResource(text)) }, { open = false; action() })
             }
         }

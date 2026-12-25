@@ -14,6 +14,7 @@ import app.tehrawidg.domain.Place
 import app.tehrawidg.domain.PlaceWeather
 import app.tehrawidg.domain.Reading
 import app.tehrawidg.domain.TemperatureUnit
+import app.tehrawidg.domain.WindUnit
 import app.tehrawidg.domain.WeatherException
 import app.tehrawidg.domain.WeatherProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +50,7 @@ data class PlacesUiState(
     val rows: List<PlaceRow>,
     val now: Instant,
     val unit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    val windUnit: WindUnit = WindUnit.KMH,
     val refreshing: Boolean = false,
     val locating: Boolean = false,
     val problem: WeatherException.Reason? = null,
@@ -136,6 +138,7 @@ class PlacesViewModel @Inject constructor(
         },
         now = now,
         unit = settings.temperatureUnit,
+        windUnit = settings.windUnit,
         refreshing = activity.refreshing,
         locating = activity.locating,
         problem = activity.problem,

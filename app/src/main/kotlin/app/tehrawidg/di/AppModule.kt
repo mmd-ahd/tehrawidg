@@ -1,7 +1,9 @@
 package app.tehrawidg.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.work.WorkManager
@@ -13,10 +15,12 @@ import app.tehrawidg.data.db.TehraDatabase
 import app.tehrawidg.data.location.AndroidDeviceLocation
 import app.tehrawidg.data.openmeteo.OpenMeteoProvider
 import app.tehrawidg.data.settings.SettingsStore
+import app.tehrawidg.data.settings.WakeLog
 import app.tehrawidg.domain.DeviceLocation
 import app.tehrawidg.domain.WeatherProvider
 import app.tehrawidg.render.BackdropRenderer
 import app.tehrawidg.render.SceneRenderer
+import app.tehrawidg.widget.ThisPhone
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,8 +52,16 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun settings(@ApplicationContext context: Context): SettingsStore =
-        SettingsStore(PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") })
+    fun preferences(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides
+    @Singleton
+    fun settings(store: DataStore<Preferences>) = SettingsStore(store)
+
+    @Provides
+    @Singleton
+    fun wakes(@ApplicationContext context: Context, store: DataStore<Preferences>, clock: Clock) = WakeLog(context, store, clock)
 
     @Provides
     @Singleton
@@ -87,7 +99,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun designs(database: TehraDatabase, photos: PhotoStore, clock: Clock) = DesignRepository(database.designs(), photos, clock)
+    fun designs(@ApplicationContext context: Context, database: TehraDatabase, photos: PhotoStore, clock: Clock) =
+        DesignRepository(database.designs(), photos, clock, ThisPhone(context))
 
     @Provides
     @Singleton

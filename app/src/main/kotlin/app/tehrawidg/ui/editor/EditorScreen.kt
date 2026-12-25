@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -55,8 +56,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,6 +68,7 @@ import app.tehrawidg.ui.common.Note
 import app.tehrawidg.ui.common.SideButton
 import app.tehrawidg.ui.common.Wallpaper
 import app.tehrawidg.ui.common.WidgetPreview
+import app.tehrawidg.ui.theme.LocalIsDark
 
 @Composable
 fun EditorRoute(key: EditorKey, onClose: () -> Unit, onWidgetSaved: () -> Unit = onClose) {
@@ -218,7 +218,7 @@ private fun SurpriseButton(onClick: () -> Unit, modifier: Modifier) = TextButton
 @Composable
 private fun PreviewStage(state: EditorUiState, modifier: Modifier) {
     var chosen by rememberSaveable { mutableStateOf(PreviewSize.MEDIUM) }
-    val night = isSystemInDarkTheme()
+    val night = LocalIsDark.current
     var dark by rememberSaveable { mutableStateOf(night) }
     val size = state.placedSize ?: chosen.size
     val description = stringResource(R.string.preview_of, stringResource(state.draft.design.kind.label))

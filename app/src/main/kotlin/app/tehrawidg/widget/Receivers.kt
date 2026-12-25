@@ -108,7 +108,7 @@ abstract class TehraWidgetReceiver : GlanceAppWidgetReceiver() {
     /** The last widget of this kind is gone. Stops the background refresh unless another kind is still placed. */
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetEntryPoint.of(context).scheduler.stopIfUnused()
+        inBackground(context) { it.scheduler.stopIfUnused() }
     }
 }
 
@@ -116,7 +116,10 @@ abstract class TehraWidgetReceiver : GlanceAppWidgetReceiver() {
 class WidgetEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
-        inBackground(context) { it.updater.updateAll() }
+        inBackground(context) {
+            it.scheduler.recordWake()
+            it.updater.updateAll()
+        }
     }
 
     companion object {
@@ -154,12 +157,17 @@ class WidgetPinnedReceiver : BroadcastReceiver() {
         inBackground(context) {
             // Some launchers open the editor first. What was saved there is newer.
             if (widgetId !in it.designs.placed.first()) it.designs.place(widgetId, design)
+            val replaced = intent.getIntExtra(EXTRA_REPLACES, AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (replaced != AppWidgetManager.INVALID_APPWIDGET_ID) it.designs.forget(setOf(replaced))
             it.updater.updateAll()
         }
     }
 
     companion object {
         const val EXTRA_DESIGN = "app.tehrawidg.DESIGN"
+
+        /** The ID of a lost widget that the new one stands for. */
+        const val EXTRA_REPLACES = "app.tehrawidg.REPLACES"
     }
 }
 

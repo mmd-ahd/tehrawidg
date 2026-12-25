@@ -1,7 +1,6 @@
 package app.tehrawidg.ui.mine
 
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -15,11 +14,14 @@ import app.tehrawidg.domain.WidgetSnapshot
 import app.tehrawidg.domain.design.DesignFile
 import app.tehrawidg.domain.design.WidgetDesign
 import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.widget.WidgetPinner
 import app.tehrawidg.widget.WidgetUpdater
 import app.tehrawidg.widget.placedSize
-import app.tehrawidg.widget.receiver
+import app.tehrawidg.widget.placedWidgets
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -32,22 +34,28 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import javax.inject.Inject
 
 data class PlacedWidget(val id: Int, val design: WidgetDesign, val size: DpSize?)
 
-data class MineUiState(val placed: List<PlacedWidget>, val saved: List<SavedDesign>, val snapshot: WidgetSnapshot)
+data class MineUiState(
+    val placed: List<PlacedWidget>,
+    val saved: List<SavedDesign>,
+    val snapshot: WidgetSnapshot,
+    /** Widgets of an old phone that the launcher of this one didn't bring back. */
+    val lost: List<PlacedWidget> = emptyList(),
+)
 
 sealed interface MineEvent {
     data class Message(@param:StringRes val text: Int, val name: String? = null) : MineEvent
     data class Deleted(val design: SavedDesign) : MineEvent
+    data class Dropped(val widget: PlacedWidget) : MineEvent
 }
 
 @HiltViewModel
 class MineViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val designs: DesignRepository,
+    private val pinner: WidgetPinner,
     updater: WidgetUpdater,
 ) : ViewModel() {
     private val eventChannel = Channel<MineEvent>(Channel.BUFFERED)
@@ -57,17 +65,34 @@ class MineViewModel @Inject constructor(
     private val looks = MutableStateFlow(0)
 
     val state: StateFlow<MineUiState?> = combine(designs.saved, updater.snapshots, looks) { saved, snapshot, _ ->
-        MineUiState(placed(snapshot.designs), saved, snapshot)
+        val placed = placed(snapshot.designs)
+        val lost = snapshot.designs.filterKeys { id -> placed.none { it.id == id } }.map { (id, design) -> PlacedWidget(id, design, size = null) }
+        MineUiState(placed, saved, snapshot, lost)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun placed(designs: Map<Int, WidgetDesign>): List<PlacedWidget> {
-        val manager = AppWidgetManager.getInstance(context)
-        return WidgetKind.entries.flatMap { kind ->
-            manager.getAppWidgetIds(ComponentName(context, kind.receiver)).map { PlacedWidget(it, designs[it] ?: WidgetDesign(kind), manager.placedSize(it)) }
-        }
+    private fun placed(designs: Map<Int, WidgetDesign>): List<PlacedWidget> = context.placedWidgets().flatMap { (kind, ids) ->
+        ids.map { PlacedWidget(it, designs[it] ?: WidgetDesign(kind), AppWidgetManager.getInstance(context).placedSize(it)) }
     }
 
     fun lookAgain() = looks.update { it + 1 }
+
+    fun placeAgain(widget: PlacedWidget) {
+        val snapshot = state.value?.snapshot ?: return
+        viewModelScope.launch {
+            if (!pinner.pin(widget.design, snapshot, replaces = widget.id)) eventChannel.send(MineEvent.Message(R.string.pin_unsupported))
+        }
+    }
+
+    fun drop(widget: PlacedWidget) {
+        viewModelScope.launch {
+            designs.forget(setOf(widget.id))
+            eventChannel.send(MineEvent.Dropped(widget))
+        }
+    }
+
+    fun undoDrop(widget: PlacedWidget) {
+        viewModelScope.launch { designs.place(widget.id, widget.design) }
+    }
 
     fun duplicate(design: SavedDesign, name: String) {
         viewModelScope.launch { designs.save(name, design.design) }

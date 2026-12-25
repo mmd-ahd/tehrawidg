@@ -30,6 +30,8 @@ import app.tehrawidg.Isfahan
 import app.tehrawidg.data.PhotoStore
 import app.tehrawidg.data.SavedDesign
 import app.tehrawidg.data.settings.Settings
+import app.tehrawidg.data.settings.Theme
+import app.tehrawidg.domain.WindUnit
 import app.tehrawidg.domain.design.Background
 import app.tehrawidg.domain.design.Element
 import app.tehrawidg.domain.design.History
@@ -49,10 +51,12 @@ import app.tehrawidg.ui.editor.EditorScreen
 import app.tehrawidg.ui.editor.EditorTab
 import app.tehrawidg.ui.editor.EditorUiState
 import app.tehrawidg.ui.editor.InstalledApp
+import app.tehrawidg.ui.gallery.BatteryGuide
 import app.tehrawidg.ui.gallery.GalleryScreen
 import app.tehrawidg.ui.mine.MineScreen
 import app.tehrawidg.ui.mine.MineUiState
 import app.tehrawidg.ui.mine.PlacedWidget
+import app.tehrawidg.ui.settings.PhoneState
 import app.tehrawidg.ui.settings.SettingsScreen
 import app.tehrawidg.ui.theme.TehraTheme
 import app.tehrawidg.widget.previewSnapshot
@@ -208,9 +212,12 @@ class ScreensTest {
     @Test
     fun `gallery, dark`() { show(dark = true) { GalleryScreen(snapshot) { _, _ -> } }; capture("gallery_dark") }
 
+    private var placedAgain: PlacedWidget? = null
+    private var dropped: PlacedWidget? = null
+
     @Composable
-    private fun Mine(placed: List<PlacedWidget>, saved: List<SavedDesign>) =
-        MineScreen(MineUiState(placed, saved, snapshot), SnackbarHostState(), {}, {}, {}, {}, {}, { _, _ -> }, {})
+    private fun Mine(placed: List<PlacedWidget>, saved: List<SavedDesign>, lost: List<PlacedWidget> = emptyList()) =
+        MineScreen(MineUiState(placed, saved, snapshot, lost), SnackbarHostState(), {}, {}, {}, {}, {}, { _, _ -> }, {}, { placedAgain = it }, { dropped = it })
 
     @Test
     fun `my widgets`() {
@@ -224,5 +231,51 @@ class ScreensTest {
     }
 
     @Test fun `my widgets, empty`() { show { Mine(emptyList(), emptyList()) }; capture("mine_empty") }
-    @Test fun settings() { show { SettingsScreen(Settings(), "1.0") {} }; capture("settings") }
+
+    @Test
+    fun `widgets of an old phone can be placed again or removed`() {
+        val lost = PlacedWidget(-4, Preset.GOLDEN_HOUR.design(WidgetKind.CLOCK), null)
+        show { Mine(emptyList(), emptyList(), listOf(lost)) }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Place again"))
+        capture("mine_old_phone")
+        compose.onNode(hasText("Clock") and hasText("Place again")).performClick()
+        assertEquals(lost, placedAgain)
+        compose.onNodeWithContentDescription("Options for Clock").performClick()
+        compose.onNodeWithText("Remove").performClick()
+        assertEquals(lost, dropped)
+    }
+
+    private fun settings(phone: PhoneState, late: Int = 0, dark: Boolean = false, onChange: ((Settings) -> Settings) -> Unit = {}) =
+        show(dark) { SettingsScreen(Settings(), "1.0", phone, late, onChange, {}, {}) }
+
+    @Test
+    fun settings() {
+        var changed = Settings()
+        settings(PhoneState()) { changed = it(changed) }
+        capture("settings")
+        compose.onNodeWithText("App settings").performScrollTo().assertHasClickAction()
+        compose.onNodeWithText("Free", substring = true).performScrollTo()
+        capture("settings_end") // Before the taps, whose ripple is never at the same point twice.
+        compose.onNodeWithText("m/s").performScrollTo().performClick()
+        compose.onNodeWithText("Dark").performScrollTo().performClick()
+        assertEquals(Settings(windUnit = WindUnit.MS, theme = Theme.DARK), changed)
+    }
+
+    @Test
+    fun `settings with every problem, on a Galaxy phone`() {
+        settings(PhoneState(isSamsung = true, isRestricted = true, hasLocation = true, hasOldTime = true), late = 3, dark = true)
+        compose.onNodeWithText("Old time zone data").performScrollTo()
+        capture("settings_samsung")
+    }
+
+    @Test
+    fun `the battery guide opens the phone's settings`() {
+        var opened = false
+        var closedGuide = false
+        show { GalleryScreen(snapshot, guide = { BatteryGuide(isSamsung = true, { opened = true }, { closedGuide = true }) }) { _, _ -> } }
+        capture("gallery_guide")
+        compose.onNodeWithText("Never sleeping apps").performClick()
+        compose.onNodeWithText("Got it").performClick()
+        assertTrue(opened && closedGuide)
+    }
 }

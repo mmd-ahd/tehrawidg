@@ -48,6 +48,30 @@ class SceneArtTest {
         }
     }
 
+    /** Moments that show everything that moves: clouds, rain, snow, dust, fog, stars, lightning and the taxi with its lights. */
+    @Test
+    fun `a moving scene moves, and starts and ends without a jump`() {
+        for (place in Landmark.entries) for ((i, weather) in SceneWeather.entries.withIndex()) {
+            val moment = SceneMoment(if (i % 2 == 0) DayPart.NIGHT else DayPart.DAY, weather, moonAge = 0.5)
+            // On a clear night only stars twinkle, each one twice a minute.
+            val isStarry = weather == SceneWeather.CLEAR && moment.part == DayPart.NIGHT
+            val frames = (if (isStarry) 0..300 step 5 else 0..40 step 8).map { art.frame(place.key, moment, 164, it) }
+            for (frame in frames) assertEquals(164 to 80, frame.width to frame.height)
+            // Smog hides the stars and stands still.
+            val moving = isStarry || weather !in setOf(SceneWeather.CLEAR, SceneWeather.SMOG)
+            if (moving) assertTrue("$place $weather", frames.any { !it.argb.contentEquals(frames[0].argb) })
+        }
+        // One step apart, only a small part of the picture is different.
+        val rain = SceneMoment(DayPart.DAY, SceneWeather.RAIN)
+        val (a, b) = listOf(500, 501).map { art.frame("azadi", rain, 160, it) }
+        assertTrue(a.argb.indices.count { a.argb[it] != b.argb[it] } < a.argb.size / 10)
+        // The first picture is the still one, except where that keeps room for text.
+        val clear = SceneMoment(DayPart.DAY)
+        val still = art.compose("azadi", clear, 160, 0)
+        val first = art.frame("azadi", clear, 160, 0)
+        for (y in 45 until 80) for (x in 0 until 160) assertEquals(still[x, y], first[x, y])
+    }
+
     @Test
     fun `enlarging keeps every pixel a clean block`() {
         val scene = art.compose("azadi", SceneMoment(DayPart.DAY), 160, 0)

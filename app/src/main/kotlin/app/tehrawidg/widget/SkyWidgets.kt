@@ -1,7 +1,6 @@
 package app.tehrawidg.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
@@ -44,9 +43,7 @@ private const val PIXEL_DP = 1.6f
 
 private fun TextArea.scale() = px(PIXEL_DP).coerceAtLeast(1)
 
-private fun TextArea.picture(pixels: Pixels): RemoteViews = icon(bitmap(pixels))
-
-private fun TextArea.bitmap(pixels: Pixels): Bitmap = pixels.toTransparentBitmap(scale())
+private fun TextArea.picture(draw: (TextArea.Ink) -> Pixels): RemoteViews = icon { draw(it).toTransparentBitmap(scale()) }
 
 /** The US air quality index with advice in plain words. */
 class AirWidget : TehraWidget(WidgetKind.AIR) {
@@ -107,15 +104,14 @@ class AirWidget : TehraWidget(WidgetKind.AIR) {
         val step = AqiLevel.of(aqi).ordinal
         val within = ((aqi - steps[step]) / (steps[step + 1] - steps[step]).toFloat()).coerceIn(0f, 1f)
         val mark = ((step + within) / AqiLevel.entries.size * columns).toInt().coerceIn(2, columns - 3)
-        val ink = color
-        return picture(Pixels(columns, GAUGE_ROWS).also { image ->
+        return picture { ink -> Pixels(columns, GAUGE_ROWS).also { image ->
             for (x in 0 until columns) {
                 val color = AqiLevel.entries[x * AqiLevel.entries.size / columns].color.toArgb()
                 for (y in 3 until GAUGE_ROWS - 2) image[x, y] = color
             }
             // An arrow that points down at the bar.
-            for (y in 0..2) for (x in mark - 2 + y..mark + 2 - y) image[x, y] = ink
-        })
+            for (y in 0..2) for (x in mark - 2 + y..mark + 2 - y) image[x, y] = ink.color
+        } }
     }
 
     private companion object {
@@ -227,29 +223,28 @@ class SunWidget : TehraWidget(WidgetKind.SUN) {
     private fun TextArea.arc(place: Float, wide: Float, tall: Float): RemoteViews {
         val columns = (wide / pixel / scale()).toInt().coerceAtLeast(12)
         val rows = (tall / pixel / scale()).toInt().coerceAtLeast(9)
-        val ink = color
-        val image = Pixels(columns, rows)
         fun spot(share: Float) = Pair(
             (columns / 2.0 - cos(share * PI) * (columns / 2.0 - 3)).roundToInt().coerceIn(2, columns - 3),
             (rows - 2 - sin(share * PI) * (rows - 5)).roundToInt().coerceIn(2, rows - 2),
         )
-        for (x in 0 until columns) image[x, rows - 1] = ink
-        val dots = columns / 3
-        for (i in 1 until dots) spot(i / dots.toFloat()).let { (x, y) -> image[x, y] = ink }
-        if (place in 0f..1f) {
-            val (x, y) = spot(place)
-            val edge = if (isOnLight) Swatch.CLAY.color else Swatch.LAMP.color
-            for (dy in -2..2) for (dx in -2..2) {
-                if (dx * dx + dy * dy > 5 || y + dy !in 0 until rows - 1) continue
-                image[x + dx, y + dy] = if (dx * dx + dy * dy > 2) edge else Swatch.TAXI.color
+        return picture { ink -> Pixels(columns, rows).also { image ->
+            for (x in 0 until columns) image[x, rows - 1] = ink.color
+            val dots = columns / 3
+            for (i in 1 until dots) spot(i / dots.toFloat()).let { (x, y) -> image[x, y] = ink.color }
+            if (place in 0f..1f) {
+                val (x, y) = spot(place)
+                val edge = if (ink.isOnLight) Swatch.CLAY.color else Swatch.LAMP.color
+                for (dy in -2..2) for (dx in -2..2) {
+                    if (dx * dx + dy * dy > 5 || y + dy !in 0 until rows - 1) continue
+                    image[x + dx, y + dy] = if (dx * dx + dy * dy > 2) edge else Swatch.TAXI.color
+                }
             }
-        }
-        return picture(image)
+        } }
     }
 
     private fun TextArea.moon(moon: Moon, size: Float): RemoteViews {
         val side = (size / pixel / scale()).toInt().coerceIn(7, 23).let { it - 1 + it % 2 }
-        return picture(moon.draw(side - 2).outlined(if (isOnLight) Swatch.SLATE.color else Swatch.HAZE.color))
+        return picture { ink -> moon.draw(side - 2).outlined(if (ink.isOnLight) Swatch.SLATE.color else Swatch.HAZE.color) }
     }
 
     private companion object {

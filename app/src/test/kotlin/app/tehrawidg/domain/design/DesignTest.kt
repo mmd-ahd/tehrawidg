@@ -78,7 +78,7 @@ class DesignTest {
     @Test
     fun `other files are refused, newer ones by name`() {
         val good = DesignFile.export("Mine", everything)
-        assertEquals(DesignFile.Import.Newer, DesignFile.import(good.replace("\"tehrawidg\": 2", "\"tehrawidg\": 3")) { true })
+        assertEquals(DesignFile.Import.Newer, DesignFile.import(good.replace("\"tehrawidg\": 3", "\"tehrawidg\": 4")) { true })
         val others = listOf("", "hello", "[]", "{}", "null", "{\"tehrawidg\":\"x\"}", "{\"tehrawidg\":1}", good.dropLast(20), good.replace("clock", "toaster"))
         for (other in others) assertEquals(other, DesignFile.Import.NotADesign, DesignFile.import(other) { true })
     }

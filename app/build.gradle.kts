@@ -33,8 +33,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // tools/baseline_profile.sh needs the original names, so it builds with -Pprofile.
+            val isForProfile = providers.gradleProperty("profile").isPresent
+            isMinifyEnabled = !isForProfile
+            isShrinkResources = !isForProfile
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -58,13 +60,21 @@ android {
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 
+    val temporaryFiles = layout.buildDirectory.dir("tmp/unitTests").get().asFile
     testOptions.unitTests {
         isIncludeAndroidResources = true
         all {
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
-            it.maxHeapSize = "2g"
+            // Pictures live outside the Java heap and are only freed when Java cleans up, so it has to do that regularly.
+            it.maxHeapSize = "1536m"
+            it.jvmArgs("-XX:G1PeriodicGCInterval=2000")
+            it.environment("MALLOC_ARENA_MAX", "2")
             it.maxParallelForks = 3
+            it.setForkEvery(6)
+            // The temporary folder can be in memory too.
+            it.systemProperty("java.io.tmpdir", temporaryFiles.path)
+            it.doFirst { temporaryFiles.mkdirs() }
         }
     }
 }

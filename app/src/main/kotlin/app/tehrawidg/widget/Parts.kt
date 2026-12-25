@@ -43,7 +43,7 @@ private fun rowsIn(height: Float) = (height / (SMALLEST * TextArea.LINE_HEIGHT))
 /** The size at which every line fits in [within], and the lines, shortened if they would get too small. */
 private fun TextArea.sized(lines: List<Words>, size: Float, within: Float): Pair<Float, List<String>> {
     val long = fit(size, lines.filterNot { it.isName }.map { it.text }, within)
-    return if (long >= minOf(size, SMALLEST)) long to lines.map { it.text }
+    return if (long >= minOf(size, SMALLEST * grow)) long to lines.map { it.text }
     else fit(size, lines.filterNot { it.isName }.map { it.short }, within) to lines.map { it.short }
 }
 
@@ -88,7 +88,9 @@ internal fun TextArea.heading(hero: String?, words: List<Words>): RemoteViews {
     }
     val all = plans(words)
     val nameless = plans(words.filterNot { it.isName })
-    val plan = all.firstOrNull { it.size >= SMALLEST && !it.isCut } ?: all.firstOrNull { it.size >= SMALLEST && !it.isLost } ?: nameless.firstOrNull { it.size >= SMALLEST }
+    // With a large font the value also gives way to lines of that size, as long as it still stands out.
+    val plan = all.firstOrNull { grow > 1 && it.shown.size == words.size && it.size >= SMALLEST * grow && it.big >= it.size * 1.3f && !it.isCut }
+        ?: all.firstOrNull { it.size >= SMALLEST && !it.isCut } ?: all.firstOrNull { it.size >= SMALLEST && !it.isLost } ?: nameless.firstOrNull { it.size >= SMALLEST }
         ?: nameless.maxByOrNull { it.size }?.takeIf { it.size >= TINIEST || words.any(Words::isRequired) }
     return plan?.draw() ?: text(listOf(line(hero, most)), room)
 }
@@ -124,28 +126,32 @@ internal fun TextArea.around(above: List<Words>, hero: Hero, below: List<Words>)
 /** Columns of equal width. Pictures and extra lines go before the text gets too small. */
 internal fun TextArea.columns(cells: List<Cell>): RemoteViews {
     val room = width / cells.size - 4 - edges
+    // With a large font the text gets some of the picture's room, and both values share a line.
+    val isLarge = grow > 1
+    val pictureShare = if (isLarge) SMALL_PICTURE else PICTURE
     class Plan(val picture: Boolean, val second: Boolean, val extra: Boolean) {
-        private val rows = 2 + (if (second) 1 else 0) + (if (extra) 1 else 0)
+        private val isPair = second && isLarge
+        private val rows = 2 + (if (second && !isPair) 1 else 0) + (if (extra) 1 else 0)
         val size = fit(
-            size = minOf(CELL * factor * scaleFor(height), (height - (rows + 2) * pixel) / (rows * TextArea.LINE_HEIGHT + if (picture) PICTURE else 0f)),
-            texts = cells.flatMap { listOfNotNull(it.label, it.value, it.second.takeIf { second }, it.extra.takeIf { extra }) },
+            size = minOf(CELL * factor * maxOf(scaleFor(height), grow), (height - (rows + 2) * pixel) / (rows * TextArea.LINE_HEIGHT + if (picture) pictureShare else 0f)),
+            texts = cells.flatMap { listOfNotNull(it.label, if (isPair) it.value + PAIR + it.second.orEmpty() else it.value, it.second.takeIf { second }, it.extra.takeIf { extra }) },
             within = room,
         )
         fun draw(cell: Cell) = listOfNotNull(
             line(cell.label, size),
-            if (picture) cell.picture(this@columns, size * PICTURE) else null,
-            line(cell.value, size, bold = true),
-            if (second) cell.second?.let { line(it, size) } else null,
+            if (picture) cell.picture(this@columns, size * pictureShare) else null,
+            if (isPair) row(line(cell.value, size, bold = true), column(listOf(line(cell.second.orEmpty(), size)), left = widthOf(PAIR, size))) else line(cell.value, size, bold = true),
+            if (second && !isPair) cell.second?.let { line(it, size) } else null,
             if (extra) line(cell.extra.orEmpty(), size) else null,
         )
     }
     val hasSecond = cells.any { it.second != null }
     val hasExtra = cells.any { it.extra != null }
     val plans = listOf(Plan(true, hasSecond, hasExtra), Plan(true, hasSecond, false), Plan(false, hasSecond, false))
-    val plan = plans.firstOrNull { it.size >= SMALLEST }
+    val plan = plans.firstOrNull { it.size >= SMALLEST * grow } ?: plans.firstOrNull { it.size >= SMALLEST }
     if (plan != null) return text(listOf(cells(cells.map(plan::draw))))
     // Two lines only: the picture stands beside the value when the columns are wide enough.
-    val size = fit(minOf(CELL * factor, (height - 3 * pixel) / 2 / TextArea.LINE_HEIGHT), cells.flatMap { listOf(it.label, it.value) }, room)
+    val size = fit(minOf(CELL * factor * grow, (height - 3 * pixel) / 2 / TextArea.LINE_HEIGHT), cells.flatMap { listOf(it.label, it.value) }, room)
     val beside = cells.maxOf { widthOf(it.value, size) } + size * BESIDE <= room
     return text(listOf(cells(cells.map { cell ->
         listOf(line(cell.label, size), row(if (beside) cell.picture(this, size * BESIDE) else null, line(cell.value, size, bold = true)))
@@ -175,3 +181,7 @@ private const val ONE_LINE_FROM = 50f
 /** Height of a symbol above or beside text of size 1. */
 private const val PICTURE = 2.1f
 private const val BESIDE = 1.5f
+private const val SMALL_PICTURE = 1.6f
+
+/** Between two values on one line, and room for the soft edges of both. */
+private const val PAIR = "  "

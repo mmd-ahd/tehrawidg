@@ -170,6 +170,10 @@
     <string name="gallery_title">Gallery</string>
     <string name="filter_all">All</string>
 
+    <string name="scene_of_the_day">Scene of the day, in the light and weather outside</string>
+    <string name="scene_pause">Stop the motion</string>
+    <string name="scene_play">Start the motion</string>
+
     <!-- Editor -->
     <string name="preview_of">Preview, %1$s</string>
     <string name="preview_size">Preview size</string>
@@ -331,6 +335,12 @@
     <string name="add_other_city">Add</string>
     <string name="city_first">First in Places</string>
     <string name="unit">Temperature unit</string>
+    <string name="wind_unit">Wind unit</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_ms">m/s</string>
+    <string name="unit_mph">mph</string>
+    <string name="wind">Wind %1$s</string>
+    <string name="line_wind">Wind</string>
     <string name="unit_app">Same as app</string>
     <string name="celsius" translatable="false">°C</string>
     <string name="fahrenheit" translatable="false">°F</string>
@@ -351,6 +361,9 @@
     <string name="mine_title">My widgets</string>
     <string name="mine_placed">On your home screen</string>
     <string name="mine_placed_empty">No widgets yet. Pick a design in the gallery and add it to your home screen.</string>
+    <string name="mine_lost">From your old phone</string>
+    <string name="mine_lost_note">These widgets were on a home screen before. Tap one to put it on this one.</string>
+    <string name="place_again">Place again</string>
     <string name="mine_saved">Saved designs</string>
     <string name="mine_saved_empty">Save a design in the editor to use it again or share it as a file.</string>
     <string name="open_gallery">Open gallery</string>
@@ -371,10 +384,37 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_temperature">Temperature</string>
-    <string name="settings_temperature_note">Used by every widget without its own unit.</string>
+    <string name="settings_wind">Wind</string>
+    <string name="settings_units_note">Used by every widget without its own unit.</string>
+    <string name="settings_theme">Look of the app</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_theme_note">Only for the screens of this app. Widgets follow the phone.</string>
     <string name="settings_refresh">Update the weather every</string>
     <string name="settings_refresh_note">Android may wait longer when the battery is low or the phone hasn\'t been used.</string>
     <string name="minutes">%1$d min</string>
+    <string name="settings_battery">Widgets and battery</string>
+    <string name="battery_clocks">Clocks are always right. The phone runs them itself, even while TehraWidg sleeps.</string>
+    <string name="battery_late">Dates, weather and the light of a scene change when Android lets TehraWidg run. To save battery it may wait, so a new date can appear some time after midnight. Tap a widget or open the app to update everything at once.</string>
+    <string name="battery_restricted">Background use is turned off for TehraWidg, so widgets only change when you open the app.</string>
+    <plurals name="battery_late_count">
+        <item quantity="one">In the last two weeks your widgets were updated late once.</item>
+        <item quantity="other">In the last two weeks your widgets were updated late %1$d times.</item>
+    </plurals>
+    <string name="battery_samsung">Galaxy phones put apps to sleep when you don\'t open them for a few days. To stop that, add TehraWidg to “Never sleeping apps”. You can find it under Settings, Battery, Background usage limits.</string>
+    <string name="battery_other">Some phones stop apps that you rarely open. If your widgets are often late, open the app settings, choose Battery and allow background use.</string>
+    <string name="battery_open_samsung">Never sleeping apps</string>
+    <string name="battery_open">App settings</string>
+    <string name="guide_title">Are your widgets late?</string>
+    <string name="guide_body">Your phone may be putting TehraWidg to sleep. Clocks stay right, but dates and weather can be old.</string>
+    <string name="guide_close">Got it</string>
+    <string name="old_time_title">Old time zone data</string>
+    <string name="old_time_body">Iran stopped changing its clocks in 2022, but this phone doesn\'t know that yet. In summer its clocks may show Tehran an hour ahead. A system update can fix it.</string>
+    <string name="settings_location">Location</string>
+    <string name="location_allowed">TehraWidg may use your approximate location. It does so only when you tap “Use my location” in Places.</string>
+    <string name="location_not_allowed">Not used. TehraWidg asks only when you tap “Use my location” in Places.</string>
+    <string name="location_change">Change permission</string>
     <string name="settings_data">Data sources</string>
     <string name="settings_version">TehraWidg %1$s</string>
     <string name="settings_free">Free, with no ads, account or tracking. Your cities are sent to Open-Meteo as coordinates to get their weather.</string>

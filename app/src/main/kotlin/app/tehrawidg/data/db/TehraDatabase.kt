@@ -125,6 +125,13 @@ interface DesignDao {
     @Query("DELETE FROM placements WHERE widget_id IN (:widgetIds)")
     suspend fun forget(widgetIds: Set<Int>)
 
+    /**
+     * A backup brings the rows of another phone, whose widget IDs mean nothing here. They get negative numbers, which
+     * Android never gives out, so that a new widget can't take one over by chance.
+     */
+    @Transaction
+    suspend fun setAside(widgetIds: Set<Int>) = move(widgetIds.filter { it > 0 }.associateWith { -it })
+
     /** New IDs can be the same numbers as old ones, so all rows are read before any is written. */
     @Transaction
     suspend fun move(newIds: Map<Int, Int>) {

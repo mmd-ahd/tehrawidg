@@ -1,7 +1,5 @@
 package app.tehrawidg.work
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -12,7 +10,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import app.tehrawidg.data.settings.SettingsStore
-import app.tehrawidg.widget.WIDGETS
+import app.tehrawidg.data.settings.WakeLog
+import app.tehrawidg.widget.placedWidgets
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.time.Duration
@@ -23,6 +22,7 @@ class RefreshScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val workManager: WorkManager,
     private val settings: SettingsStore,
+    private val wakes: WakeLog,
 ) {
     /** Applies a changed interval. */
     fun sync(refreshEvery: Duration) {
@@ -43,8 +43,15 @@ class RefreshScheduler @Inject constructor(
         workManager.enqueueUniqueWork(REFRESH_NOW, ExistingWorkPolicy.KEEP, request)
     }
 
-    fun stopIfUnused() {
-        if (!hasWidgets()) workManager.cancelUniqueWork(WORK_NAME)
+    suspend fun stopIfUnused() {
+        if (hasWidgets()) return
+        workManager.cancelUniqueWork(WORK_NAME)
+        wakes.forget()
+    }
+
+    /** Notes that Android let the app run. */
+    suspend fun recordWake() {
+        if (hasWidgets()) wakes.record() else wakes.forget()
     }
 
     private fun enqueue(refreshEvery: Duration, policy: ExistingPeriodicWorkPolicy) {
@@ -54,11 +61,7 @@ class RefreshScheduler @Inject constructor(
         workManager.enqueueUniquePeriodicWork(WORK_NAME, policy, request)
     }
 
-    private fun hasWidgets(): Boolean {
-        // Null on devices without widget support.
-        val widgets: AppWidgetManager = context.getSystemService(AppWidgetManager::class.java) ?: return false
-        return WIDGETS.keys.any { widgets.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
-    }
+    private fun hasWidgets() = context.placedWidgets().isNotEmpty()
 
     companion object {
         const val WORK_NAME = "refresh-weather"

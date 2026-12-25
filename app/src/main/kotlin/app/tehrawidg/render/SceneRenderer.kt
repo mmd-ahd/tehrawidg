@@ -115,6 +115,10 @@ class SceneRenderer(context: Context) {
         )
     }
 
+    /** One picture of a moving scene, [columns] wide and as high as the drawing. */
+    fun frame(landmark: Landmark, moment: SceneMoment, columns: Int, tick: Int): Pixels =
+        art.frame(if (columns < WIDE_FROM) "${landmark.key}_small" else landmark.key, moment, columns, tick)
+
     /** A sprite enlarged on its own, for icons. */
     fun sprite(name: String): Pixels = art.sprite(name)
 

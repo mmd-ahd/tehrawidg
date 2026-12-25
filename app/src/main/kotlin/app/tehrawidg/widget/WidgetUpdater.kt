@@ -19,9 +19,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,15 +49,27 @@ class WidgetUpdater @Inject constructor(
             phoneZone = ZoneId.systemDefault(),
             is24Hour = DateFormat.is24HourFormat(context),
             temperatureUnit = settings.temperatureUnit,
+            windUnit = settings.windUnit,
             places = places,
             weather = weather,
             designs = designs,
         )
     }
 
+    /** What the last update showed, apart from the time. */
+    @Volatile private var drawn: WidgetSnapshot? = null
+
+    private suspend fun content() = snapshots.first().copy(now = Instant.EPOCH)
+
     suspend fun updateAll() {
+        drawn = content()
         updates.update { it + 1 }
         WIDGETS.values.forEach { it.updateAll(context) }
+    }
+
+    /** The background refresh already redraws the widgets itself, so its new data doesn't have to be drawn twice. */
+    suspend fun updateIfChanged() {
+        if (content() != drawn) updateAll()
     }
 
     /**

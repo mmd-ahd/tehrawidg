@@ -32,6 +32,8 @@ class TehraApp : Application(), Configuration.Provider {
     @Inject lateinit var designs: DesignRepository
     @Inject lateinit var widgets: WidgetUpdater
 
+    private var shownTextSize: Pair<Float, Int>? = null
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -40,6 +42,7 @@ class TehraApp : Application(), Configuration.Provider {
     @OptIn(FlowPreview::class) // debounce
     override fun onCreate() {
         super.onCreate()
+        shownTextSize = resources.configuration.let { it.fontScale to it.densityDpi }
         scope.launch { places.addTehranOnFirstRun() }
         scope.launch { widgets.publishPreviews() }
         scope.launch { designs.cleanUpPhotos() }
@@ -48,7 +51,15 @@ class TehraApp : Application(), Configuration.Provider {
         }
         // While the app runs, a change made in it shows up on the home screen at once.
         scope.launch {
-            combine(places.places, weather.weather, settings.settings, ::Triple).drop(1).debounce(500).collect { widgets.updateAll() }
+            combine(places.places, weather.weather, settings.settings, ::Triple).drop(1).debounce(500).collect { widgets.updateIfChanged() }
         }
+    }
+
+    /** Android tells a running app at once. Otherwise the next update brings the new text size. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val textSize = newConfig.fontScale to newConfig.densityDpi
+        if (textSize != shownTextSize) scope.launch { widgets.updateAll() }
+        shownTextSize = textSize
     }
 }

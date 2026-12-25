@@ -1,5 +1,8 @@
 package app.tehrawidg.ui.theme
 
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +11,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -15,7 +22,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tehrawidg.R
+import app.tehrawidg.data.settings.SettingsStore
+import app.tehrawidg.data.settings.Theme
 
 /** The colours the app's screens use from art/app/palette.json. */
 object Palette {
@@ -97,9 +107,39 @@ private val Type = Typography(
 )
 
 @Composable
-fun TehraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = if (dark) Dark else Light,
-    typography = Type,
-    shapes = Shapes(medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(12.dp)),
-    content = content,
-)
+fun TehraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) = CompositionLocalProvider(LocalIsDark provides dark) {
+    MaterialTheme(
+        colorScheme = if (dark) Dark else Light,
+        typography = Type,
+        shapes = Shapes(medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(12.dp)),
+        content = content,
+    )
+}
+
+/** Whether the app's own screens are dark now. The phone and its widgets can be different. */
+val LocalIsDark = staticCompositionLocalOf { false }
+
+/**
+ * The theme the user chose, with bars of the phone to match. Android's own switch for this isn't used, because it would
+ * change the placed widgets too, and those have to match the home screen.
+ */
+@Composable
+fun ComponentActivity.ChosenTheme(store: SettingsStore, content: @Composable () -> Unit) {
+    val settings by store.settings.collectAsStateWithLifecycle(null)
+    val dark = when (settings?.theme ?: return) {
+        Theme.SYSTEM -> isSystemInDarkTheme()
+        Theme.LIGHT -> false
+        Theme.DARK -> true
+    }
+    LaunchedEffect(dark) {
+        enableEdgeToEdge(
+            SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark },
+            SystemBarStyle.auto(NAVIGATION_LIGHT, NAVIGATION_DARK) { dark },
+        )
+    }
+    TehraTheme(dark, content)
+}
+
+/** Behind three buttons, where Android doesn't draw a scrim of its own. */
+private const val NAVIGATION_LIGHT = 0xE6F4F7F5.toInt()
+private const val NAVIGATION_DARK = 0xCC12141F.toInt()

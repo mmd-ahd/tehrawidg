@@ -24,6 +24,7 @@ data class WidgetSnapshot(
     val weather: Map<String, PlaceWeather>,
     /** How each placed widget looks, by its Android widget ID. */
     val designs: Map<Int, WidgetDesign> = emptyMap(),
+    val windUnit: WindUnit = WindUnit.KMH,
 ) {
     val place: Place? get() = places.firstOrNull()
     val forecast: Forecast? get() = place?.let { weather[it.id]?.forecast }
@@ -80,6 +81,7 @@ data class WidgetSnapshot(
         return copy(
             places = if (own == null) places else listOf(own) + (places - own),
             temperatureUnit = design.unit.unit ?: temperatureUnit,
+            windUnit = design.wind.unit ?: windUnit,
             is24Hour = when (design.hours) {
                 Hours.PHONE -> is24Hour
                 Hours.H12 -> false
@@ -119,4 +121,10 @@ data class WidgetSnapshot(
         const val SECONDS_PER_DEGREE = 240.0
         val DUST_VALID_FOR: Duration = Duration.ofHours(6)
     }
+}
+
+/** The places that placed widgets need weather for: the first one, and those that a widget chose itself. */
+fun List<Place>.shownBy(designs: Collection<WidgetDesign>): List<Place> {
+    val chosen = designs.mapNotNull { it.placeId }.toSet()
+    return filterIndexed { index, place -> index == 0 || place.id in chosen }
 }

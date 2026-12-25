@@ -29,12 +29,16 @@ class WidgetPinner @Inject constructor(
 
     private val requests = AtomicInteger()
 
-    /** Android shows its own dialog next. Returns false if this launcher can't add widgets on request. */
-    suspend fun pin(design: WidgetDesign, snapshot: WidgetSnapshot): Boolean {
+    /**
+     * Android shows its own dialog next. Returns false if this launcher can't add widgets on request. A lost widget that
+     * the new one [replaces] is forgotten once it is placed.
+     */
+    suspend fun pin(design: WidgetDesign, snapshot: WidgetSnapshot, replaces: Int? = null): Boolean {
         val manager = AppWidgetManager.getInstance(context)
         if (!manager.isRequestPinAppWidgetSupported) return false
         val intent = Intent(context, WidgetPinnedReceiver::class.java)
             .putExtra(WidgetPinnedReceiver.EXTRA_DESIGN, DesignFile.encode(design))
+            .putExtra(WidgetPinnedReceiver.EXTRA_REPLACES, replaces ?: AppWidgetManager.INVALID_APPWIDGET_ID)
         // Mutable, because Android adds the widget's ID. It names its receiver, so it can't be sent anywhere else.
         val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         val placed = PendingIntent.getBroadcast(

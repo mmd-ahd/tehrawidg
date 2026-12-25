@@ -1,5 +1,6 @@
 package app.tehrawidg.ui.places
 
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -11,6 +12,7 @@ import app.tehrawidg.domain.Condition
 import app.tehrawidg.domain.MoonPhase
 import app.tehrawidg.domain.TemperatureUnit
 import app.tehrawidg.domain.WeatherException.Reason
+import app.tehrawidg.domain.WindUnit
 import app.tehrawidg.ui.theme.Palette
 import java.time.Duration
 import java.time.Instant
@@ -24,6 +26,18 @@ private val Time12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 
 /** "7°". Rounding first avoids "-0°". */
 fun temperature(celsius: Double, unit: TemperatureUnit): String = "${unit.fromCelsius(celsius).roundToInt()}°"
+
+/** "7 km/h" */
+fun windSpeed(context: Context, kmh: Double, unit: WindUnit): String =
+    "${unit.fromKmh(kmh).roundToInt()} ${context.getString(unit.label)}"
+
+@get:StringRes
+val WindUnit.label: Int
+    get() = when (this) {
+        WindUnit.KMH -> R.string.unit_kmh
+        WindUnit.MS -> R.string.unit_ms
+        WindUnit.MPH -> R.string.unit_mph
+    }
 
 fun time(time: LocalTime, is24Hour: Boolean): String = time.format(if (is24Hour) Time24 else Time12)
 

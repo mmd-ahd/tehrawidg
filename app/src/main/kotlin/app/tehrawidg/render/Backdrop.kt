@@ -41,7 +41,12 @@ class Backdrop(
     val headlineBottom: Int = 0,
     val plate: TextPlate? = null,
 ) {
-    enum class Halo { NONE, DARK, LIGHT }
+    enum class Halo {
+        NONE, DARK, LIGHT,
+
+        /** Changes together with a text colour that follows the wallpaper and dark mode. */
+        FOLLOWING,
+    }
 
     /** A sheet over a scene for lists, in screen pixels. Null when the whole widget is one colour or picture. */
     class TextPlate(val left: Int, val top: Int, val right: Int, val bottom: Int, val text: Tone, val halo: Halo)
@@ -49,6 +54,9 @@ class Backdrop(
 
 class BackdropRenderer(private val context: Context, private val scenes: SceneRenderer, private val photos: PhotoStore) {
     val symbols = SymbolRenderer(context, scenes::sprite)
+
+    /** One picture of a moving scene, for the app's screens. */
+    fun frame(landmark: Landmark, moment: SceneMoment, columns: Int, tick: Int): Pixels = scenes.frame(landmark, moment, columns, tick)
 
     /** A drawing of the app itself, for its screens. */
     fun sprite(name: String): Pixels = scenes.sprite(name)
@@ -81,7 +89,7 @@ class BackdropRenderer(private val context: Context, private val scenes: SceneRe
             }
             Background.System -> Backdrop(
                 null, Tone.Following(R.color.wallpaper_fill), Tone.Following(R.color.wallpaper_text),
-                if (design.opacity < 100) Backdrop.Halo.LIGHT.takeIf { !isNight() } ?: Backdrop.Halo.DARK else Backdrop.Halo.NONE,
+                if (design.opacity < 100) Backdrop.Halo.FOLLOWING else Backdrop.Halo.NONE,
                 widthPx, heightPx,
             )
             Background.Transparent -> plain(null, null, emptyList())
@@ -99,9 +107,6 @@ class BackdropRenderer(private val context: Context, private val scenes: SceneRe
             }
         }
     }
-
-    private fun isNight() = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
 
     /** Enlarges a small drawing to the widget's size, with spare pixels around it where the phone cuts the corners. */
     private fun picture(widthPx: Int, heightPx: Int, density: Float, scale: Int, cornerDp: Int?, draw: (Int, Int) -> Pixels): Bitmap {

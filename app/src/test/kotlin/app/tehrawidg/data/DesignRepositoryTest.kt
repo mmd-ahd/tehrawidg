@@ -63,6 +63,29 @@ class DesignRepositoryTest {
         assertEquals(mapOf(1 to taxi, 2 to dusk, 9 to taxi), designs.placed.first())
     }
 
+    /** What a backup brings to a new phone, whose own widget IDs start from 1 again. */
+    @Test
+    fun `widgets of an old phone wait to be placed again`() = runBlocking {
+        designs.place(1, dusk)
+        designs.place(2, taxi)
+        designs.place(3, dusk)
+        val phone = object : DesignRepository.Phone {
+            override var isKnown = false
+            override fun remember() {
+                isKnown = true
+            }
+            override fun widgetIds() = setOf(3)
+        }
+        val here = DesignRepository(database.designs(), photos, clock, phone)
+        assertEquals(mapOf(-1 to dusk, -2 to taxi, 3 to dusk), here.placed.first())
+        here.place(1, taxi)
+        assertEquals("a new widget doesn't take an old design over", mapOf(-1 to dusk, -2 to taxi, 1 to taxi, 3 to dusk), here.placed.first())
+        here.move(mapOf(2 to 8))
+        assertEquals("the launcher restored one late", mapOf(-1 to dusk, 8 to taxi, 1 to taxi, 3 to dusk), here.placed.first())
+        here.forget(setOf(-1))
+        assertEquals(setOf(1, 3, 8), here.placed.first().keys)
+    }
+
     @Test
     fun `saved designs can be renamed, deleted and brought back`() = runBlocking {
         val first = designs.save("  First\n", dusk)

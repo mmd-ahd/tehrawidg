@@ -43,7 +43,7 @@ class AnalogWidget : TehraWidget(WidgetKind.ANALOG) {
         Frame(renderer, snapshot, design, snapshot.clockLight, description = null, Sheet.DISC) { room ->
             val dates = design.shown().mapNotNull {
                 when (it) {
-                    Element.JALALI -> JalaliDate.of(snapshot.today).let { date -> Words("${date.day} ${date.monthName}") }
+                    Element.JALALI -> JalaliDate.of(snapshot.today).let { date -> Words("${date.day} ${date.monthName}", short = "${date.day} ${date.monthName.take(3)}") }
                     Element.GREGORIAN -> Words(snapshot.today.format(DAY_AND_MONTH), short = snapshot.today.format(MONTH_AND_DAY))
                     else -> null
                 }
@@ -58,11 +58,13 @@ class AnalogWidget : TehraWidget(WidgetKind.ANALOG) {
                 area.stack(dial.analog(), text.lines(dates))
             } else {
                 val dial = area.part((area.width - side) / 2, (area.height - side) / 2, side, side)
-                // Next to the marks at 12 and 6 o'clock, where the hour hand doesn't reach.
-                fun inside(top: Float) = dial.part(side * 0.22f, side * top, side * 0.56f, side * LINE_SHARE)
-                val lines = dates.zip(listOf(0.11f, 0.75f)).mapNotNull { (date, top) ->
-                    val line = inside(top)
-                    if (line.fit(line.lineSize(1), listOf(date.short)) < TINIEST) null else line.lines(listOf(date))
+                // Between the marks at 12 and 6 o'clock and the centre, where the hour hand hardly reaches.
+                val lines = dates.zip(listOf(0.12f, 0.88f - LINE_SHARE)).mapNotNull { (date, top) ->
+                    val line = dial.part(side * 0.22f, side * top, side * 0.56f, side * LINE_SHARE)
+                    val size = line.lineSize(1, within = line.height - 2 * line.pixel)
+                    // Longer texts would run into the marks beside them.
+                    val text = date.takeIf { line.widthOf(it.text, size) <= side * 0.44f } ?: Words(date.short)
+                    if (line.fit(size, listOf(text.text)) < TINIEST) null else line.lines(listOf(text))
                 }
                 area.stack(dial.analog(), *lines.toTypedArray())
             }
@@ -71,7 +73,7 @@ class AnalogWidget : TehraWidget(WidgetKind.ANALOG) {
 
     private companion object {
         const val BESIDE_FROM = 80f
-        const val LINE_SHARE = 0.14f
+        const val LINE_SHARE = 0.17f
     }
 }
 

@@ -57,6 +57,7 @@ import app.tehrawidg.domain.design.UnitChoice
 import app.tehrawidg.domain.design.Vertical
 import app.tehrawidg.domain.design.WidgetDesign
 import app.tehrawidg.domain.design.WidgetKind
+import app.tehrawidg.domain.design.WindChoice
 import app.tehrawidg.ui.common.ColorDialog
 import app.tehrawidg.ui.common.Note
 import app.tehrawidg.ui.common.SectionTitle
@@ -278,6 +279,9 @@ private fun MoreTab(design: WidgetDesign, places: List<Place>, edits: DesignEdit
     }
     if (design.kind.hasTemperature) {
         TitledChoice(stringResource(R.string.unit), UnitChoice.entries, design.unit, { stringResource(it.label) }) { unit -> edits.change { it.copy(unit = unit) } }
+    }
+    if (Element.WIND in design.kind.elements) {
+        TitledChoice(stringResource(R.string.wind_unit), WindChoice.entries, design.wind, { stringResource(it.label) }) { wind -> edits.change { it.copy(wind = wind) } }
     }
     if (design.kind.hasTimes) {
         TitledChoice(stringResource(R.string.hours), Hours.entries, design.hours, { stringResource(it.label) }) { hours -> edits.change { it.copy(hours = hours) } }

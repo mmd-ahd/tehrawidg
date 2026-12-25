@@ -2,4 +2,5 @@
 <resources>
     <color name="wallpaper_fill">@android:color/system_accent1_100</color>
     <color name="wallpaper_text">@android:color/system_accent1_900</color>
+    <color name="halo_wallpaper">@color/halo_light</color>
 </resources>
