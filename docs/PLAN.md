@@ -247,7 +247,8 @@ One UI stays "not tested" until a Galaxy device or Remote Test Lab run.
 
 1. Which Galaxy devices can you test on?
 2. May I write a draft email to Open-Meteo asking how the limit applies to an app?
-3. Which license should the code and the art have?
+
+Decided on 2026-12-25: Apache License 2.0 for the code, CC BY 4.0 for the art.
 
 ## 11. Sources
 

@@ -26,7 +26,7 @@ Places: Azadi Tower, Milad Tower, Tabiat Bridge, Mount Damavand, Valiasr Street,
 
 Needs Android 8 or newer. Google services are not needed.
 
-1. Download `TehraWidg-1.0.0.apk` from the project's GitHub releases and open it. Android asks once whether your browser or file app may install apps.
+1. Download `TehraWidg-1.0.0.apk` from the [latest release](https://github.com/mmd-ahd/tehrawidg/releases/latest) and open it. Android asks once whether your browser or file app may install apps.
 2. Open TehraWidg, pick a widget in the gallery and tap "Add to home screen". Your launcher's own widget list works too.
 3. To change a widget later, long-press it and choose its settings, or open "My widgets" in the app.
 
@@ -92,7 +92,7 @@ di/        Hilt
 
 ## Art
 
-The scenes are original pixel art. `art/app/` is what the app and the tools both read: palette, scene layout and sprites. `art/PROMPTS.md` logs how each image was made, `art/sites/` holds the research that keeps every scene true to its real location, `tools/` turns raw images into palette-exact sprites, and `art/touchup/` holds the scripts that finish or draw them. [Its README](art/touchup/README.md) says how to rebuild every sprite and which ones are drawn by hand. Run the tools with a Python that has Pillow, numpy and scipy.
+The scenes are original pixel art made for this app. Many sprites started as pictures from an image generator, which were then reduced to the palette and reworked; others are drawn by hand or by script. `art/app/` is what the app and the tools both read: palette, scene layout and sprites. `art/PROMPTS.md` logs how each image was made, `art/sites/` holds the research that keeps every scene true to its real location, `tools/` turns raw images into palette-exact sprites, and `art/touchup/` holds the scripts that finish or draw them. [Its README](art/touchup/README.md) says how to rebuild every sprite and which ones are drawn by hand. Run the tools with a Python that has Pillow, numpy and scipy.
 
 ```
 tools/compose.py azadi day out.png --scale 8   # draw a scene
@@ -116,5 +116,12 @@ The app keeps its own copy of a background photo, shrunk to at most 640 pixels. 
 
 - Weather, air quality and city search: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use, with data from [national weather services](https://open-meteo.com/en/licence).
 - Air quality contains modified Copernicus Atmosphere Monitoring Service information. City names come from [GeoNames](https://www.geonames.org/), CC BY 4.0.
+- Mountain outlines are measured from elevation data: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Building and road positions were checked on [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Font: [Jersey 10](https://fonts.google.com/specimen/Jersey+10), SIL Open Font License 1.1.
 - Libraries: AndroidX, Compose, Glance, Room, WorkManager, Hilt, Kotlin, OkHttp and others. The app lists them with their licenses under Settings, Licenses.
+
+## License
+
+- Code: [Apache License 2.0](LICENSE).
+- Art, which means everything in `art/`, the pictures made from it in `app/src/main/res/`, and the screenshots: [Creative Commons Attribution 4.0](art/LICENSE). Credit it as "TehraWidg" with a link to this repository. This applies as far as there are rights in pictures that began in an image generator.
+- The font has its own license, in `app/src/main/assets/licenses/`.
