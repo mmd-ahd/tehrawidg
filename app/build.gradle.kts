@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -23,7 +24,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     androidResources {
@@ -31,8 +32,22 @@ android {
         localeFilters += "en"
     }
 
+    // The release key is not in the repository. Without keystore.properties the release APK stays unsigned.
+    val keyFile = rootProject.file("keystore.properties")
+    if (keyFile.exists()) {
+        val key = Properties().apply { keyFile.inputStream().use(::load) }
+        signingConfigs.create("release") {
+            storeFile = file(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("storePassword")
+            enableV3Signing = true // Allows a new key later without losing updates.
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             // tools/baseline_profile.sh needs the original names, so it builds with -Pprofile.
             val isForProfile = providers.gradleProperty("profile").isPresent
             isMinifyEnabled = !isForProfile
@@ -53,6 +68,12 @@ android {
 
     // There is only English, so stores must not split languages into separate downloads.
     bundle { language { enableSplit = false } }
+
+    // A list of libraries that only Google Play can read has no use in an APK from GitHub.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     lint {
         warningsAsErrors = true

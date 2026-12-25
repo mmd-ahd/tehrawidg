@@ -47,6 +47,7 @@
     <string name="search_failed">Can\'t search right now. Check your connection.</string>
     <string name="try_again">Try again</string>
     <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
 
     <!-- Age of data. %1$s is one of the "Updated" lines below. -->
     <string name="from_saved_forecast">From the saved forecast. %1$s</string>
@@ -416,6 +417,19 @@
     <string name="location_not_allowed">Not used. TehraWidg asks only when you tap “Use my location” in Places.</string>
     <string name="location_change">Change permission</string>
     <string name="settings_data">Data sources</string>
+    <string name="settings_licenses">Licenses</string>
     <string name="settings_version">TehraWidg %1$s</string>
     <string name="settings_free">Free, with no ads, account or tracking. Your cities are sent to Open-Meteo as coordinates to get their weather.</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">Licenses</string>
+    <string name="license_data">Weather data by Open-Meteo.com, CC BY 4.0, from national weather services. Air quality contains modified Copernicus Atmosphere Monitoring Service information. City names by GeoNames, CC BY 4.0. TehraWidg rounds and converts the values.</string>
+    <string name="license_libraries">Libraries</string>
+    <string name="license_libraries_parts">AndroidX, Jetpack Compose, Glance, Room, WorkManager, Dagger and Hilt, Kotlin, kotlinx.coroutines, kotlinx.serialization, OkHttp and Okio. Apache License 2.0.</string>
+    <string name="license_protobuf">Protocol Buffers</string>
+    <string name="license_protobuf_parts">Part of Glance and DataStore. BSD 3-Clause License.</string>
+    <string name="license_suffixes">Public Suffix List</string>
+    <string name="license_suffixes_parts">Part of OkHttp, unchanged. Its source is at publicsuffix.org. Mozilla Public License 2.0.</string>
+    <string name="license_font">Jersey 10</string>
+    <string name="license_font_parts">The pixel font of the app and its pictures. SIL Open Font License 1.1.</string>
 </resources>

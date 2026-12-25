@@ -26,4 +26,5 @@ Notes
 - `glance-canonical-layouts` suggests Glance 1.3 alpha for snap scrolling. We don't use that part: no alphas in the release.
 - Loaded in Phase 4: ui-ux-pro-max, navigation-3, adaptive, android-intent-security, glance-appwidget-updates-and-memory, design:ux-copy and design:design-critique.
 - Loaded in Phase 6: design:accessibility-review, jetpack-compose-performance, android-profiler, anr-audit-and-fix and edge-to-edge.
+- Loaded in Phase 7: r8-analyzer and android-permissions-security. testing-setup and android-intent-security were loaded earlier and used again. play-policy-insights was not used, because the app is published on GitHub only.
 - The skill search command needs the Android CLI, which is not installed yet. The gap check was done on the repo's full list instead.

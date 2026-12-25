@@ -56,6 +56,7 @@ import app.tehrawidg.ui.gallery.GalleryScreen
 import app.tehrawidg.ui.mine.MineScreen
 import app.tehrawidg.ui.mine.MineUiState
 import app.tehrawidg.ui.mine.PlacedWidget
+import app.tehrawidg.ui.settings.LicensesScreen
 import app.tehrawidg.ui.settings.PhoneState
 import app.tehrawidg.ui.settings.SettingsScreen
 import app.tehrawidg.ui.theme.TehraTheme
@@ -246,7 +247,7 @@ class ScreensTest {
     }
 
     private fun settings(phone: PhoneState, late: Int = 0, dark: Boolean = false, onChange: ((Settings) -> Settings) -> Unit = {}) =
-        show(dark) { SettingsScreen(Settings(), "1.0", phone, late, onChange, {}, {}) }
+        show(dark) { SettingsScreen(Settings(), "1.0", phone, late, onChange, {}, {}, {}) }
 
     @Test
     fun settings() {
@@ -259,6 +260,16 @@ class ScreensTest {
         compose.onNodeWithText("m/s").performScrollTo().performClick()
         compose.onNodeWithText("Dark").performScrollTo().performClick()
         assertEquals(Settings(windUnit = WindUnit.MS, theme = Theme.DARK), changed)
+    }
+
+    @Test
+    fun licenses() {
+        var closed = false
+        show { LicensesScreen { closed = true } }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("TERMS AND CONDITIONS", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        capture("licenses")
+        compose.onNodeWithText("Close").performClick()
+        assertTrue(closed)
     }
 
     @Test

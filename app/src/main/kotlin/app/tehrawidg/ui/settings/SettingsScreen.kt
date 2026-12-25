@@ -91,7 +91,7 @@ class SettingsViewModel @Inject constructor(
 }
 
 @Composable
-fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onOpenLicenses: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val phone by viewModel.phone.collectAsStateWithLifecycle()
     val lateUpdates by viewModel.lateUpdates.collectAsStateWithLifecycle()
@@ -101,7 +101,7 @@ fun SettingsRoute(viewModel: SettingsViewModel = hiltViewModel()) {
         viewModel.lookAgain()
         onPauseOrDispose {}
     }
-    settings?.let { SettingsScreen(it, version, phone, lateUpdates, viewModel::change, context::openBatterySettings, context::openAppSettings) }
+    settings?.let { SettingsScreen(it, version, phone, lateUpdates, viewModel::change, context::openBatterySettings, context::openAppSettings, onOpenLicenses) }
 }
 
 @Composable
@@ -113,6 +113,7 @@ fun SettingsScreen(
     onChange: ((Settings) -> Settings) -> Unit,
     onOpenBattery: () -> Unit,
     onOpenApp: () -> Unit,
+    onOpenLicenses: () -> Unit,
 ) {
     Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { insets ->
         Column(
@@ -151,6 +152,7 @@ fun SettingsScreen(
                 if (phone.hasLocation) SideButton(stringResource(R.string.location_change), onOpenApp, Modifier.padding(top = 4.dp))
                 SectionTitle(stringResource(R.string.settings_data))
                 Attribution()
+                SideButton(stringResource(R.string.settings_licenses), onOpenLicenses, Modifier.padding(top = 8.dp))
                 SectionTitle(stringResource(R.string.settings_version, version))
                 Note(stringResource(R.string.settings_free))
             }

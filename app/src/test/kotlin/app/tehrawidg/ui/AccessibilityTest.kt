@@ -56,6 +56,7 @@ import app.tehrawidg.ui.places.PlaceRow
 import app.tehrawidg.ui.places.PlacesScreen
 import app.tehrawidg.ui.places.PlacesUiState
 import app.tehrawidg.ui.places.SearchState
+import app.tehrawidg.ui.settings.LicensesScreen
 import app.tehrawidg.ui.settings.PhoneState
 import app.tehrawidg.ui.settings.SettingsScreen
 import app.tehrawidg.ui.theme.TehraTheme
@@ -115,8 +116,11 @@ class AccessibilityTest(private val dark: Boolean, private val font: Float) {
 
     @Test
     fun settings() = check {
-        SettingsScreen(Settings(), "1.0", PhoneState(isSamsung = true, isRestricted = true, hasLocation = true, hasOldTime = true), 2, {}, {}, {})
+        SettingsScreen(Settings(), "1.0", PhoneState(isSamsung = true, isRestricted = true, hasLocation = true, hasOldTime = true), 2, {}, {}, {}, {})
     }
+
+    @Test
+    fun licenses() = check { LicensesScreen {} }
 
     @Test
     fun places() {

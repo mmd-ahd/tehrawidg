@@ -174,6 +174,17 @@ Choices made in Phase 6:
 - `tools/baseline_profile.sh` records what the app needs at start, so Android compiles it at installation. The project has no benchmark module, because that would add a second app to build.
 - One UI itself is not tested. `docs/ONE_UI_CHECKLIST.md` has the steps and an empty results table.
 
+### Learned in Phase 7
+
+- `PlacedWidgetTest` runs the app as it is on a phone: the launcher's request, the database, the real widget. The editor and the placed widget are the same, pixel for pixel, for all ten widgets at four sizes. For the analog clock only the text is compared, because its hands move.
+- On the Android 17 emulator the signed release kept its widgets after a restart in flight mode, after a change of time zone, and when it was installed over itself. The clock went on while the app's process was dead. The same build also kept every widget when it was installed over the Phase 6 version.
+- R8 keeps 1 to 2% of the code from being shrunk or optimized, all of it asked for by libraries and the build tools.
+- Libraries under the Apache License have to come with its text. The Licenses screen has it, together with those of Protocol Buffers, the Public Suffix List and the font.
+- Read on 2026-12-25: Open-Meteo still names apps without ads or subscriptions as non-commercial, and limits calls "by IP addresses and application". Its licence page lists GeoNames and Copernicus as sources, and the app names both.
+- All libraries are the newest stable versions on 2026-12-25, except the screenshot tool Roborazzi (1.83.0, newest 1.84.0), which is only used in tests.
+
+Still not tested: any real phone, One UI, Android 8 to 16 as a running system (the tests draw every widget as on Android 8), and moving to a new phone.
+
 ## 5. Design tokens
 
 Named after the palette. Light theme is a clear Tehran morning, dark theme the city at night.
@@ -236,6 +247,7 @@ One UI stays "not tested" until a Galaxy device or Remote Test Lab run.
 
 1. Which Galaxy devices can you test on?
 2. May I write a draft email to Open-Meteo asking how the limit applies to an app?
+3. Which license should the code and the art have?
 
 ## 11. Sources
 

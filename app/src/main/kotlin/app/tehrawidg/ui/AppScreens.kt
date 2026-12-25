@@ -41,6 +41,8 @@ import app.tehrawidg.ui.editor.EditorRoute
 import app.tehrawidg.ui.gallery.GalleryRoute
 import app.tehrawidg.ui.mine.MineRoute
 import app.tehrawidg.ui.places.PlacesRoute
+import app.tehrawidg.ui.settings.LicensesKey
+import app.tehrawidg.ui.settings.LicensesScreen
 import app.tehrawidg.ui.settings.SettingsRoute
 import kotlinx.serialization.Serializable
 
@@ -73,9 +75,10 @@ fun AppScreens() {
                             Tab.GALLERY -> GalleryRoute({ kind, preset -> stack.add(EditorKey(kind, preset)) })
                             Tab.MINE -> MineRoute({ stack.add(it) }, { open(Tab.GALLERY) })
                             Tab.PLACES -> PlacesRoute()
-                            Tab.SETTINGS -> SettingsRoute()
+                            Tab.SETTINGS -> SettingsRoute({ stack.add(LicensesKey) })
                         }
                     }
+                    entry<LicensesKey> { LicensesScreen(onClose = { stack.removeLastOrNull() }) }
                     entry<EditorKey> { key -> EditorRoute(key, onClose = { stack.removeLastOrNull() }) }
                 },
             )

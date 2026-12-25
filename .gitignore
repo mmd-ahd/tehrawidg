@@ -9,3 +9,5 @@ local.properties
 *.keystore
 .idea/
 .claude/
+keystore.properties
+*.p12

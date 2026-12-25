@@ -10,6 +10,7 @@ import app.tehrawidg.domain.design.WidgetKind
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 private val DATED = setOf(WidgetKind.WEATHER, WidgetKind.HOURLY, WidgetKind.DAILY, WidgetKind.AIR)
 
@@ -28,6 +29,13 @@ abstract class RoomTest(private val kinds: List<WidgetKind>) : WidgetTest() {
                 if (scale == 2f && name == "medium") view.withClock(at("12:00").now).capture("${kind.name.lowercase()}_font_200")
             }
         }
+    }
+
+    /** The oldest phone the app supports. */
+    @Test
+    @Config(sdk = [26])
+    fun `Android 8 shows every widget in full`() = runTest {
+        for ((name, size) in room) for (kind in kinds) view(widget(kind), at("12:00").fresh(), size).checkRoom("$kind $name")
     }
 
     /** Every preset, size, large font and order of lines: text has room, and the weather always says how old it is. */

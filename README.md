@@ -2,7 +2,7 @@
 
 Android home-screen widgets for weather, clock and date, with original pixel art of Tehran that follows the real time and weather. Free, no ads, no account, no tracking. English only.
 
-Status: Phase 6 of 7. All ten widgets and all eight places work, and accessibility, battery use and speed have been gone over. The app has run on an Android 17 emulator, not on a real phone or on One UI. The plan is in [docs/PLAN.md](docs/PLAN.md).
+Version 1.0.0. It has been tested on an Android 17 emulator and with automatic tests, but not yet on a real phone or on Samsung's One UI. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ![The eight places](docs/screenshots/phase5-places.png)
 
@@ -22,6 +22,16 @@ Status: Phase 6 of 7. All ten widgets and all eight places work, and accessibili
 
 Places: Azadi Tower, Milad Tower, Tabiat Bridge, Mount Damavand, Valiasr Street, the Grand Bazaar, Golestan Palace and Darband. Each has dawn, day, sunset and night, four seasons, nine kinds of weather, and something on the table for Nowruz and Yalda.
 
+## Install
+
+Needs Android 8 or newer. Google services are not needed.
+
+1. Download `TehraWidg-1.0.0.apk` from the project's GitHub releases and open it. Android asks once whether your browser or file app may install apps.
+2. Open TehraWidg, pick a widget in the gallery and tap "Add to home screen". Your launcher's own widget list works too.
+3. To change a widget later, long-press it and choose its settings, or open "My widgets" in the app.
+
+If dates or weather are often late, see "Widgets and battery" in the app's Settings.
+
 ## Build
 
 Needs JDK 21 and the Android SDK with platform 37.2 and build tools 37.0.0. Put `sdk.dir=/path/to/Sdk` in `local.properties`.
@@ -32,9 +42,12 @@ Needs JDK 21 and the Android SDK with platform 37.2 and build tools 37.0.0. Put 
 ./gradlew verifyRoborazziDebug     # compare screenshots with app/src/test/screenshots
 ./gradlew recordRoborazziDebug     # accept new screenshots
 ./gradlew lintDebug                # warnings are errors
+./gradlew assembleRelease          # smaller and faster; signed if there is a key
 ```
 
 The tests draw many large pictures. With three test processes the build needs about 7.5 GB of memory; lower `maxParallelForks` in `app/build.gradle.kts` on a smaller computer.
+
+How to sign and publish a version is in [docs/RELEASING.md](docs/RELEASING.md).
 
 After larger changes, `tools/baseline_profile.sh` records which code the app needs at start, so that Android compiles it at installation. It needs an emulator or phone; the steps are at the top of the script.
 
@@ -57,7 +70,7 @@ di/        Hilt
 - A scene is composed at one pixel per art pixel, then enlarged by a whole number to the widget's exact size. The launcher never resizes it.
 - Widget text uses plain RemoteViews layouts, because Glance's own ones turn around on a Persian or Arabic phone.
 - Widgets redraw when their data changes and at the next change of light or date. One inexact alarm does that. It doesn't wake the phone, so a sleeping phone catches up when it wakes. The clock itself is a system `TextClock` and needs no updates.
-- The editor preview is the real widget: it builds the same RemoteViews as the home screen and shows them in the app.
+- The editor preview is the real widget: it builds the same RemoteViews as the home screen and shows them in the app. `PlacedWidgetTest` compares the two pixel by pixel.
 - Every placed widget owns a copy of its design, so changing one never changes another. A design is JSON in Room, and each value is brought back into range when it is read.
 - Rows of text on a scene stand on a plate: over the street in low widgets, in the sky in tall ones. The sun or moon is left out where it would shine through.
 - Launchers don't tell how large they show a preview, so previews have extra art around them and their text keeps the size it was drawn for.
@@ -101,5 +114,7 @@ The app keeps its own copy of a background photo, shrunk to at most 640 pixels. 
 
 ## Credits
 
-- Weather, air quality and city search: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use. Air quality comes from the Copernicus Atmosphere Monitoring Service. City names come from GeoNames.
+- Weather, air quality and city search: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use, with data from [national weather services](https://open-meteo.com/en/licence).
+- Air quality contains modified Copernicus Atmosphere Monitoring Service information. City names come from [GeoNames](https://www.geonames.org/), CC BY 4.0.
 - Font: [Jersey 10](https://fonts.google.com/specimen/Jersey+10), SIL Open Font License 1.1.
+- Libraries: AndroidX, Compose, Glance, Room, WorkManager, Hilt, Kotlin, OkHttp and others. The app lists them with their licenses under Settings, Licenses.
